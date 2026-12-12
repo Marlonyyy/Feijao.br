@@ -1,0 +1,2243 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Feijão.br — Guia Culinário & Calculadora Interativa</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Poppins', 'Arial', 'sans-serif'],
+                        display: ['Poppins', 'Arial', 'sans-serif'],
+                    },
+                    colors: {
+                        g: {
+                            surface: '#16191E',
+                            card: '#1F242C',
+                            container: '#282E38',
+                            outline: '#3A414E',
+                            text: '#F1F3F4',
+                            subtext: '#A8B0BC',
+                            terracotta: '#E88D67',
+                            terracottaLight: 'rgba(232, 141, 103, 0.16)',
+                            terracottaDark: '#F2A98A',
+                            sage: '#7EC8A3',
+                            sageLight: 'rgba(126, 200, 163, 0.15)',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Botões da barra superior: boing fluido com largura exata */
+        nav .nav-pill {
+            width: 2.5rem;
+            min-width: 2.5rem;
+            height: 2.5rem;
+            padding-left: 0;
+            padding-right: 0;
+            gap: 0;
+            justify-content: center;
+            transition:
+                width 0.44s cubic-bezier(0.25, 1, 0.5, 1),
+                padding-left 0.44s cubic-bezier(0.25, 1, 0.5, 1),
+                padding-right 0.44s cubic-bezier(0.25, 1, 0.5, 1),
+                gap 0.44s cubic-bezier(0.25, 1, 0.5, 1),
+                transform 0.48s cubic-bezier(0.34, 1.38, 0.64, 1),
+                background-color 0.32s ease,
+                border-color 0.32s ease,
+                box-shadow 0.32s ease;
+            will-change: width;
+        }
+
+        nav .nav-pill .nav-static-icon {
+            width: 1rem;
+            height: 1rem;
+            flex-shrink: 0;
+            transition: transform 0.52s cubic-bezier(0.34, 1.45, 0.64, 1);
+        }
+
+        nav .nav-pill .nav-expand-label {
+            display: inline-block;
+            max-width: 0;
+            opacity: 0;
+            overflow: hidden;
+            white-space: nowrap;
+            transform: translateX(-6px);
+            transition:
+                max-width 0.42s cubic-bezier(0.25, 1, 0.5, 1),
+                opacity 0.22s ease,
+                transform 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+            will-change: opacity, transform;
+        }
+
+        nav .nav-pill.nav-expanded {
+            width: var(--pill-expanded-w, auto);
+            padding-left: 0.875rem;
+            padding-right: 0.95rem;
+            gap: 0.45rem;
+            transition:
+                width 0.58s cubic-bezier(0.34, 1.38, 0.64, 1),
+                padding-left 0.58s cubic-bezier(0.34, 1.38, 0.64, 1),
+                padding-right 0.58s cubic-bezier(0.34, 1.38, 0.64, 1),
+                gap 0.58s cubic-bezier(0.34, 1.38, 0.64, 1),
+                transform 0.52s cubic-bezier(0.34, 1.38, 0.64, 1),
+                background-color 0.32s ease,
+                border-color 0.32s ease,
+                box-shadow 0.32s ease;
+        }
+
+        nav .nav-pill.nav-expanded .nav-static-icon {
+            transform: scale(1.1);
+        }
+
+        nav .nav-pill.nav-expanded .nav-expand-label {
+            max-width: 14rem;
+            opacity: 1;
+            transform: translateX(0);
+            transition:
+                max-width 0.58s cubic-bezier(0.34, 1.38, 0.64, 1),
+                opacity 0.34s ease 0.08s,
+                transform 0.54s cubic-bezier(0.34, 1.35, 0.64, 1) 0.04s;
+        }
+
+        /* Pílula Feijão.br: sem expansão de largura; apenas boing leve no título */
+        #brand-pill {
+            display: inline-flex;
+            align-items: center;
+            justify-content: flex-start;
+            position: relative;
+        }
+
+        @keyframes brandTitlePopBoing {
+            0% { transform: scale(0.88); }
+            48% { transform: scale(1.1); }
+            76% { transform: scale(0.97); }
+            100% { transform: scale(1); }
+        }
+
+        #brand-pill-title {
+            display: inline-block;
+            will-change: transform;
+            pointer-events: none;
+        }
+
+        #brand-pill-title.brand-title-pop {
+            animation: brandTitlePopBoing 0.58s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        .header-nav-group {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+            transition:
+                opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+                transform 0.52s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .header-nav-group.nav-group-hidden {
+            opacity: 0;
+            transform: translateY(-6px) scale(0.95);
+            pointer-events: none;
+        }
+
+        /* Setas laterais em Liquid Glass para navegação entre páginas */
+        .page-arrow-btn {
+            transition:
+                opacity 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+                transform 0.45s cubic-bezier(0.34, 1.38, 0.64, 1),
+                border-color 0.25s ease,
+                box-shadow 0.3s ease;
+        }
+
+        .page-arrow-btn:hover:not(.is-disabled) {
+            border-color: rgba(255, 255, 255, 0.42);
+            transform: scale(1.08);
+        }
+
+        .page-arrow-btn.is-disabled {
+            opacity: 0.22;
+            pointer-events: none;
+            transform: scale(0.88);
+        }
+
+        /* Reflexo óptico sutil que segue o cursor no vidro */
+        .liquid-glass::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(
+                220px circle at var(--mx, 50%) var(--my, 50%),
+                rgba(255, 255, 255, 0.12) 0%,
+                transparent 65%
+            );
+            opacity: 0;
+            transition: opacity 0.35s ease;
+            pointer-events: none;
+        }
+
+        .liquid-glass.glass-refracting::before {
+            opacity: 1;
+        }
+
+        /* Indicadores de página inferiores com boing */
+        .page-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.28);
+            transition:
+                width 0.48s cubic-bezier(0.34, 1.38, 0.64, 1),
+                background-color 0.32s ease,
+                transform 0.35s cubic-bezier(0.34, 1.38, 0.64, 1);
+            cursor: pointer;
+        }
+
+        .page-dot:hover {
+            background: rgba(255, 255, 255, 0.55);
+            transform: scale(1.15);
+        }
+
+        .page-dot.is-active {
+            width: 26px;
+            background: #E88D67;
+        }
+
+        @keyframes valuePop {
+            0% { transform: scale(1); }
+            45% { transform: scale(1.07); }
+            100% { transform: scale(1); }
+        }
+
+        .value-pop {
+            animation: valuePop 0.34s cubic-bezier(0.34, 1.38, 0.64, 1);
+        }
+
+        /* =========================================================
+           VIDRO REALISTA (DARK OPTICAL GLASS) - SEM BRILHO ARTIFICIAL
+           ========================================================= */
+        .liquid-glass {
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(
+                165deg,
+                rgba(255, 255, 255, 0.11) 0%,
+                rgba(255, 255, 255, 0.04) 48%,
+                rgba(255, 255, 255, 0.07) 100%
+            );
+            backdrop-filter: blur(28px) saturate(180%) brightness(1.08);
+            -webkit-backdrop-filter: blur(28px) saturate(180%) brightness(1.08);
+            border: 1.5px solid rgba(255, 255, 255, 0.18);
+            border-top-color: rgba(255, 255, 255, 0.34);
+            border-bottom-color: rgba(255, 255, 255, 0.22);
+            box-shadow:
+                0 10px 28px -6px rgba(0, 0, 0, 0.65),
+                inset 0 1px 0.5px rgba(255, 255, 255, 0.28),
+                inset 0 -1px 0.5px rgba(255, 255, 255, 0.12);
+        }
+
+        /* Fio fino de refração na borda inferior do vidro */
+        .liquid-glass::after {
+            content: "";
+            position: absolute;
+            left: 16%;
+            right: 16%;
+            bottom: 0;
+            height: 1.5px;
+            background: linear-gradient(
+                90deg,
+                transparent 0%,
+                rgba(255, 255, 255, 0.45) 50%,
+                transparent 100%
+            );
+            opacity: 0.35;
+            transition: opacity 0.3s ease, left 0.3s ease, right 0.3s ease;
+            pointer-events: none;
+        }
+
+        .liquid-glass:hover::after,
+        .liquid-glass.glass-refracting::after {
+            opacity: 0.85;
+            left: 8%;
+            right: 8%;
+        }
+
+        /* Pílula ativa sem sombra marrom */
+        .liquid-glass-active {
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(
+                165deg,
+                rgba(255, 255, 255, 0.22) 0%,
+                rgba(255, 255, 255, 0.12) 100%
+            );
+            backdrop-filter: blur(28px) saturate(200%);
+            -webkit-backdrop-filter: blur(28px) saturate(200%);
+            color: #FFFFFF !important;
+            border: 1.5px solid rgba(255, 255, 255, 0.42);
+            box-shadow:
+                0 10px 26px -6px rgba(0, 0, 0, 0.72),
+                inset 0 1px 1px rgba(255, 255, 255, 0.45);
+        }
+
+        .liquid-glass-active::after {
+            content: "";
+            position: absolute;
+            left: 20%;
+            right: 20%;
+            bottom: 0;
+            height: 2px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.75);
+            pointer-events: none;
+        }
+
+        /* =========================================================
+           FÍSICA DE PRESSIONAR + PUXAR BORDA SEM TIRAR DO LUGAR
+           ========================================================= */
+        .g-press {
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+            user-select: none;
+            touch-action: pan-x;
+            -webkit-tap-highlight-color: transparent;
+            transition:
+                transform 0.68s cubic-bezier(0.22, 1.12, 0.36, 1),
+                border-radius 0.68s cubic-bezier(0.22, 1.12, 0.36, 1),
+                background-color 0.32s ease,
+                border-color 0.32s ease;
+            will-change: transform, border-radius;
+        }
+
+        /* Durante o arrasto manual, desliga a transição para acompanhar o dedo/mouse em tempo real */
+        .g-press.is-dragging {
+            cursor: pointer;
+            transition: none !important;
+        }
+
+        /* Efeito Ripple neutro estilo Google Dark */
+        .g-ripple {
+            position: absolute;
+            border-radius: 50%;
+            transform: scale(0);
+            animation: gRippleAnim 0.85s cubic-bezier(0.2, 0, 0, 1) forwards;
+            background: rgba(255, 255, 255, 0.14);
+            pointer-events: none;
+        }
+
+        @keyframes gRippleAnim {
+            to {
+                transform: scale(3.2);
+                opacity: 0;
+            }
+        }
+
+        /* Transição suave dos cartões */
+        @keyframes gFadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .g-enter {
+            animation: gFadeUp 0.65s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+        }
+
+        /* Animação letra por letra nos títulos das opções do topo */
+        .nav-letter {
+            display: inline-block;
+            transition: transform 0.62s cubic-bezier(0.22, 1.15, 0.36, 1), letter-spacing 0.62s cubic-bezier(0.22, 1.15, 0.36, 1);
+            will-change: transform;
+        }
+
+        .nav-letter.letter-pop {
+            transform: scaleX(1.12) scaleY(1.05) translateY(-1px);
+        }
+
+        /* Troca animada: texto desliza para o lado -> ícone surge -> volta para texto */
+        .nav-swap-wrap {
+            position: relative;
+            display: inline-grid;
+            align-items: center;
+            justify-items: center;
+            min-width: 1.2rem;
+            overflow: hidden;
+        }
+
+        .nav-text-layer,
+        .nav-icon-layer {
+            grid-area: 1 / 1;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.62s cubic-bezier(0.22, 1.15, 0.36, 1), opacity 0.45s ease;
+        }
+
+        .nav-icon-layer {
+            opacity: 0;
+            transform: translateX(14px) scale(0.75);
+            pointer-events: none;
+        }
+
+        .nav-swap-wrap.showing-icon .nav-text-layer {
+            opacity: 0;
+            transform: translateX(-16px) scale(0.92);
+        }
+
+        .nav-swap-wrap.showing-icon .nav-icon-layer {
+            opacity: 1;
+            transform: translateX(0) scale(1.08);
+        }
+
+        /* =========================================================
+           MATERIAL 3 EXPRESSIVE SLIDER (BARRA DE RENDIMENTO)
+           ========================================================= */
+        .m3-expressive-slider {
+            position: relative;
+            height: 44px;
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            user-select: none;
+            touch-action: none;
+        }
+
+        .m3-track-bg {
+            position: relative;
+            width: 100%;
+            height: 16px;
+            border-radius: 999px;
+            background-color: #1F242C;
+            border: 2px solid #323842;
+            overflow: hidden;
+            transition: height 0.28s cubic-bezier(0.22, 1.35, 0.36, 1);
+        }
+
+        .m3-expressive-slider.is-dragging .m3-track-bg,
+        .m3-expressive-slider:hover .m3-track-bg {
+            height: 22px;
+        }
+
+        .m3-track-fill {
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 22.22%;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #E88D67, #F2A98A);
+            transition: width 0.32s cubic-bezier(0.34, 1.38, 0.64, 1);
+            will-change: width;
+        }
+
+        .m3-expressive-slider.is-dragging .m3-track-fill {
+            transition: none;
+        }
+
+        .m3-thumb-pill {
+            position: absolute;
+            top: 50%;
+            left: 22.22%;
+            width: 8px;
+            height: 30px;
+            border-radius: 999px;
+            background-color: #FFFFFF;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.55);
+            transform: translate(-50%, -50%);
+            transition:
+                left 0.32s cubic-bezier(0.34, 1.38, 0.64, 1),
+                width 0.28s cubic-bezier(0.22, 1.35, 0.36, 1),
+                height 0.28s cubic-bezier(0.22, 1.35, 0.36, 1),
+                border-radius 0.28s cubic-bezier(0.22, 1.35, 0.36, 1),
+                background-color 0.2s ease,
+                box-shadow 0.25s ease;
+            pointer-events: none;
+            will-change: left;
+        }
+
+        .m3-expressive-slider.is-dragging .m3-thumb-pill {
+            transition:
+                width 0.22s cubic-bezier(0.22, 1.35, 0.36, 1),
+                height 0.22s cubic-bezier(0.22, 1.35, 0.36, 1),
+                border-radius 0.22s cubic-bezier(0.22, 1.35, 0.36, 1),
+                background-color 0.2s ease,
+                box-shadow 0.2s ease;
+            box-shadow: 0 0 0 6px rgba(232, 141, 103, 0.22), 0 4px 14px rgba(0, 0, 0, 0.6);
+        }
+
+        /* Switch Material 3 fluido (grãos de molho) */
+        .m3-switch {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            width: 52px;
+            height: 30px;
+            border-radius: 999px;
+            background-color: #282E38;
+            border: 2px solid #3A414E;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: background-color 0.32s ease, border-color 0.32s ease;
+        }
+
+        .m3-switch-thumb {
+            position: absolute;
+            top: 50%;
+            left: 4px;
+            width: 18px;
+            height: 18px;
+            border-radius: 999px;
+            background-color: #A8B0BC;
+            transform: translateY(-50%) scale(1);
+            transition:
+                left 0.38s cubic-bezier(0.34, 1.45, 0.64, 1),
+                width 0.25s ease,
+                height 0.25s ease,
+                background-color 0.25s ease,
+                transform 0.28s cubic-bezier(0.34, 1.45, 0.64, 1);
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+        }
+
+        .m3-switch-input:checked + .m3-switch {
+            background-color: #E88D67;
+            border-color: #E88D67;
+        }
+
+        .m3-switch-input:checked + .m3-switch .m3-switch-thumb {
+            left: 26px;
+            width: 20px;
+            height: 20px;
+            background-color: #16191E;
+        }
+
+        .m3-switch:active .m3-switch-thumb {
+            width: 22px;
+        }
+
+        /* Números do cronômetro arrastando para baixo */
+        .timer-digits-wrap {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .timer-digit-slot {
+            position: relative;
+            display: inline-block;
+            width: 0.64em;
+            height: 1.12em;
+            overflow: hidden;
+            vertical-align: middle;
+        }
+
+        .timer-digit-char {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            will-change: transform, opacity;
+        }
+
+        .timer-digit-enter {
+            animation: digitSlideDownIn 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        .timer-digit-exit {
+            animation: digitSlideDownOut 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        @keyframes digitSlideDownIn {
+            0% {
+                transform: translateY(-95%);
+                opacity: 0;
+            }
+            100% {
+                transform: translateY(0%);
+                opacity: 1;
+            }
+        }
+
+        @keyframes digitSlideDownOut {
+            0% {
+                transform: translateY(0%);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(95%);
+                opacity: 0;
+            }
+        }
+
+        .timer-colon {
+            display: inline-block;
+            width: 0.3em;
+            text-align: center;
+            line-height: 1;
+        }
+
+        .m3-expressive-slider.is-dragging .m3-thumb-pill {
+            width: 14px;
+            height: 36px;
+            border-radius: 12px;
+            background-color: #F2A98A;
+        }
+
+        .m3-step-dots {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 10px;
+            pointer-events: none;
+        }
+
+        .m3-step-dot {
+            width: 4px;
+            height: 4px;
+            border-radius: 999px;
+            background-color: rgba(255, 255, 255, 0.28);
+            transition: transform 0.22s ease, opacity 0.22s ease;
+        }
+
+        /* =========================================================
+           NAVEGAÇÃO LATERAL DESLIZANTE (SEM DESCER A PÁGINA)
+           ========================================================= */
+        .slides-viewport {
+            overflow: hidden;
+            width: 100%;
+            position: relative;
+            z-index: 1;
+        }
+
+        .slides-track {
+            display: flex;
+            align-items: flex-start;
+            width: 500%;
+            overflow: visible;
+            transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+            will-change: transform;
+        }
+
+        .slide-panel {
+            width: 20%;
+            flex-shrink: 0;
+            overflow: visible;
+            transition: opacity 0.55s ease;
+        }
+
+        .slide-panel.inactive-panel {
+            height: 0;
+            min-height: 0;
+            padding-top: 0;
+            padding-bottom: 0;
+            overflow: hidden;
+            opacity: 0;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body class="bg-g-surface text-g-text antialiased selection:bg-g-terracottaLight selection:text-g-terracottaDark">
+    <!-- Barra Superior em Pílulas Separadas de Vidro Realista -->
+    <header id="glass-header" class="sticky top-0 z-40 pt-3.5 pb-2.5 px-3 sm:px-6 pointer-events-none">
+        <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2.5">
+            <!-- Pílula Logo -->
+            <button id="brand-pill" type="button" data-slide="0" class="nav-pill g-press pointer-events-auto liquid-glass h-12 px-4 rounded-full flex items-center gap-2.5">
+                <span class="w-7 h-7 shrink-0 rounded-full bg-g-terracotta text-[#16191E] flex items-center justify-center">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M16.5 3C12.5 3 9.5 6.2 8.2 9.4C6.9 12.6 4 14.5 4 18C4 20.5 6.2 22 9 22C14.5 22 20 16.5 20 10C20 5.8 18.5 3 16.5 3ZM11.5 13.5C10.4 13.5 9.5 12.6 9.5 11.5C9.5 10.4 10.4 9.5 11.5 9.5C12.6 9.5 13.5 10.4 13.5 11.5C13.5 12.6 12.6 13.5 11.5 13.5Z"/>
+                    </svg>
+                </span>
+                <span id="brand-pill-title" class="font-display font-bold text-base tracking-tight text-g-text whitespace-nowrap transition-transform duration-500 ease-out">Feijão<span class="text-g-terracotta">.br</span></span>
+            </button>
+
+            <!-- Pílula Grande Envolvendo os Botões de Navegação (Mesma Altura do Logo) -->
+            <nav id="header-nav-group" class="header-nav-group pointer-events-auto liquid-glass h-12 px-1.5 rounded-full flex items-center gap-1">
+                <button type="button" data-slide="0" data-icon="home" aria-label="Início" class="nav-pill g-press liquid-glass-active nav-expanded h-10 rounded-full text-[11px] sm:text-xs font-medium text-g-text flex items-center justify-center">
+                    Início
+                </button>
+                <button type="button" data-slide="1" data-icon="beans" aria-label="Variedades" class="nav-pill g-press liquid-glass h-10 rounded-full text-[11px] sm:text-xs font-medium text-g-text flex items-center justify-center">
+                    Variedades
+                </button>
+                <button type="button" data-slide="2" data-icon="calc" aria-label="Calculadora & Timer" class="nav-pill g-press liquid-glass h-10 rounded-full text-[11px] sm:text-xs font-medium text-g-text flex items-center justify-center">
+                    Calculadora & Timer
+                </button>
+                <button type="button" data-slide="3" data-icon="recipe" aria-label="Receitas" class="nav-pill g-press liquid-glass h-10 rounded-full text-[11px] sm:text-xs font-medium text-g-text flex items-center justify-center">
+                    Receitas
+                </button>
+                <button type="button" data-slide="4" data-icon="guide" aria-label="Guia Técnico" class="nav-pill g-press liquid-glass h-10 rounded-full text-[11px] sm:text-xs font-medium text-g-text flex items-center justify-center">
+                    Guia Técnico
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Viewport Horizontal Deslizante -->
+    <main class="slides-viewport">
+        <div id="slides-track" class="slides-track">
+
+            <!-- SLIDE 0: Visão Geral estilo Google App Dark -->
+            <section data-panel="0" class="slide-panel pt-6 pb-16 sm:pt-10 sm:pb-20">
+                <div class="max-w-6xl mx-auto px-4 sm:px-6 space-y-6">
+
+                    <!-- Cartão Principal Dark com Linhas Mais Grossas & Liquid Glass -->
+                    <div class="liquid-glass rounded-[28px] border-2 border-g-outline p-6 sm:p-10 shadow-xl grid lg:grid-cols-12 gap-8 items-center g-enter">
+                        <div class="lg:col-span-7 space-y-5">
+                            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-g-terracottaLight border border-g-terracotta/30 text-g-terracottaDark text-xs font-semibold">
+                                Caderno de Bancada • Cozinha Brasileira
+                            </div>
+
+                            <h1 class="font-display text-3xl sm:text-5xl font-bold text-g-text tracking-tight leading-[1.12]">
+                                Feijão no ponto certo, sem mistério na panela.
+                            </h1>
+
+                            <p class="text-base text-g-subtext max-w-xl leading-relaxed">
+                                Escolha o tipo de grão, acerte a água e o tempo de pressão, use o cronômetro ao lado e anote os temperos da casa — do carioca com coentro ao tropeiro e pratos com jerimum ou maxixe.
+                            </p>
+
+                            <div class="flex flex-wrap gap-3 pt-1">
+                                <button type="button" data-slide="2" class="nav-pill g-press px-6 py-3 rounded-full bg-g-terracotta hover:bg-g-terracottaDark text-[#16191E] font-semibold text-sm inline-flex items-center gap-2">
+                                    <span>Medir Água & Tempo</span>
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+                                </button>
+                                <button type="button" data-slide="3" class="nav-pill g-press px-6 py-3 rounded-full bg-g-container border-2 border-g-outline hover:border-white/30 text-g-text font-medium text-sm">
+                                    Ver Receitas da Casa
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Widget Visual de Resumo & Proporção -->
+                        <div class="lg:col-span-5">
+                            <div class="liquid-glass bg-g-surface/80 rounded-[24px] p-6 border-2 border-g-outline space-y-5">
+                                <div class="flex items-center justify-between">
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-10 h-10 rounded-2xl bg-g-terracottaLight border border-g-terracotta/30 text-g-terracotta flex items-center justify-center">
+                                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"/></svg>
+                                        </div>
+                                        <div>
+                                            <h2 class="font-display font-bold text-sm text-g-text">Base de Cozinha (500g)</h2>
+                                            <p class="text-xs text-g-subtext">Referência para 6 conchas fartas</p>
+                                        </div>
+                                    </div>
+                                    <span class="px-2.5 py-1 rounded-full bg-g-sageLight border border-g-sage/30 text-g-sage text-xs font-semibold">~76 kcal / 100g</span>
+                                </div>
+
+                                <div class="grid grid-cols-3 gap-2.5">
+                                    <div class="bg-g-card p-3.5 rounded-2xl border-2 border-g-outline">
+                                        <span class="text-[11px] font-medium text-g-subtext block">De molho</span>
+                                        <strong class="font-display text-lg font-bold text-g-text">8–12 h</strong>
+                                    </div>
+                                    <div class="bg-g-card p-3.5 rounded-2xl border-2 border-g-outline">
+                                        <span class="text-[11px] font-medium text-g-subtext block">Água / Grão</span>
+                                        <strong class="font-display text-lg font-bold text-g-text">3 : 1</strong>
+                                    </div>
+                                    <div class="bg-g-card p-3.5 rounded-2xl border-2 border-g-outline">
+                                        <span class="text-[11px] font-medium text-g-subtext block">Na pressão</span>
+                                        <strong class="font-display text-lg font-bold text-g-terracotta">18 min</strong>
+                                    </div>
+                                </div>
+
+                                <div class="bg-g-card p-4 rounded-2xl border-2 border-g-outline space-y-2.5">
+                                    <div class="flex justify-between text-xs font-medium">
+                                        <span class="text-g-subtext">O que tem numa concha (100g)</span>
+                                        <span class="text-g-text">Fibras + Sustança</span>
+                                    </div>
+                                    <div class="w-full h-2.5 rounded-full bg-g-container overflow-hidden flex gap-0.5">
+                                        <div class="bg-g-terracotta h-full rounded-l-full" style="width: 58%"></div>
+                                        <div class="bg-g-sage h-full" style="width: 24%"></div>
+                                        <div class="bg-amber-400 h-full rounded-r-full" style="width: 18%"></div>
+                                    </div>
+                                    <div class="flex justify-between text-[11px] text-g-subtext pt-0.5">
+                                        <span>14g Carboidratos</span>
+                                        <span>5g Proteínas</span>
+                                        <span>8.5g Fibras</span>
+                                    </div>
+                                </div>
+
+                                <p class="text-xs text-g-subtext border-l-2 border-g-terracotta pl-3 leading-relaxed">
+                                    <strong class="text-g-text">Nota da panela:</strong> se o grão for de safra nova, tire uns 3 minutos da pressão para não desmanchar demais.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Atalhos em Cards de Vidro Realista -->
+                    <div class="grid sm:grid-cols-3 gap-4">
+                        <button type="button" data-slide="1" class="nav-pill g-press liquid-glass rounded-[24px] p-5 text-left flex items-start justify-between gap-4">
+                            <div>
+                                <span class="text-xs font-semibold text-g-terracotta">6 Grãos</span>
+                                <h3 class="font-display font-bold text-base text-g-text mt-0.5">Tipos de Feijão</h3>
+                                <p class="text-xs text-g-subtext mt-1">Carioca, preto, fradinho, branco, mulatinho e jalo.</p>
+                            </div>
+                            <span class="w-9 h-9 rounded-full bg-white/10 border border-white/15 flex items-center justify-center shrink-0 aspect-square text-g-text">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+                            </span>
+                        </button>
+
+                        <button type="button" data-slide="2" class="nav-pill g-press liquid-glass rounded-[24px] p-5 text-left flex items-start justify-between gap-4">
+                            <div>
+                                <span class="text-xs font-semibold text-g-sage">Na Bancada</span>
+                                <h3 class="font-display font-bold text-base text-g-text mt-0.5">Conta & Cronômetro</h3>
+                                <p class="text-xs text-g-subtext mt-1">Ajuste as porções e marque o tempo do fogo.</p>
+                            </div>
+                            <span class="w-9 h-9 rounded-full bg-white/10 border border-white/15 flex items-center justify-center shrink-0 aspect-square text-g-text">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+                            </span>
+                        </button>
+
+                        <button type="button" data-slide="4" class="nav-pill g-press liquid-glass rounded-[24px] p-5 text-left flex items-start justify-between gap-4">
+                            <div>
+                                <span class="text-xs font-semibold text-amber-300">Anotações Práticas</span>
+                                <h3 class="font-display font-bold text-base text-g-text mt-0.5">Segredo do Caldo</h3>
+                                <p class="text-xs text-g-subtext mt-1">Ponto de concha, temperos da terra e como guardar.</p>
+                            </div>
+                            <span class="w-9 h-9 rounded-full bg-white/10 border border-white/15 flex items-center justify-center shrink-0 aspect-square text-g-text">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+                            </span>
+                        </button>
+                    </div>
+
+                </div>
+            </section>
+
+            <!-- SLIDE 1: Enciclopédia das Variedades -->
+            <section data-panel="1" class="slide-panel inactive-panel py-8 sm:py-12">
+                <div class="max-w-6xl mx-auto px-4 sm:px-6">
+                    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+                        <div>
+                            <h2 class="font-display text-2xl sm:text-3xl font-bold text-g-text tracking-tight">Variedades Brasileiras</h2>
+                            <p class="text-sm text-g-subtext mt-1">Textura, tempo de pressão e indicação principal de cada grão.</p>
+                        </div>
+
+                        <!-- Filtros em Pílulas -->
+                        <div class="flex flex-wrap gap-2" id="filtros-variedades">
+                            <button type="button" data-filter="todos" class="filter-btn g-press px-4 py-2 rounded-full text-xs font-semibold bg-g-terracotta text-[#16191E] border-2 border-g-terracotta">Todos</button>
+                            <button type="button" data-filter="caldo" class="filter-btn g-press px-4 py-2 rounded-full text-xs font-medium bg-g-card border-2 border-g-outline text-g-text hover:border-white/30">Caldo & Refogado</button>
+                            <button type="button" data-filter="salada" class="filter-btn g-press px-4 py-2 rounded-full text-xs font-medium bg-g-card border-2 border-g-outline text-g-text hover:border-white/30">Saladas & Pratos Secos</button>
+                        </div>
+                    </div>
+
+                    <div id="grid-variedades" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+                </div>
+            </section>
+
+            <!-- SLIDE 2: Calculadora & Cronômetro Vertical ao Lado -->
+            <section data-panel="2" class="slide-panel inactive-panel py-8 sm:py-12">
+                <div class="max-w-6xl mx-auto px-4 sm:px-6">
+                    <div class="mb-6">
+                        <h2 class="font-display text-2xl sm:text-3xl font-bold text-g-text tracking-tight">Calculadora & Cronômetro</h2>
+                        <p class="text-sm text-g-subtext mt-1">Ajuste o rendimento e acompanhe o tempo de cozimento na vertical ao lado.</p>
+                    </div>
+
+                    <div class="grid lg:grid-cols-12 gap-6 items-stretch">
+                        <!-- Coluna Esquerda: Tipos de Feijão & Barra Expressiva de Rendimento -->
+                        <div class="lg:col-span-8 liquid-glass rounded-[28px] p-6 sm:p-7 border-2 border-g-outline shadow-xl space-y-6">
+                            <div>
+                                <div class="flex items-center justify-between mb-3">
+                                    <label class="text-xs font-semibold uppercase tracking-wider text-g-subtext">1. Escolha o Feijão</label>
+                                    <span class="text-xs text-g-subtext">Toque para alternar</span>
+                                </div>
+                                <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5" id="calc-tipo-grupo">
+                                    <button type="button" data-tipo="carioca" class="calc-tipo-btn g-press p-3.5 rounded-2xl border-2 border-g-terracotta bg-g-terracottaLight text-left">
+                                        <span class="block font-display font-bold text-sm text-g-text">Carioca</span>
+                                        <span class="text-xs text-g-subtext">Caldo cremoso</span>
+                                    </button>
+                                    <button type="button" data-tipo="preto" class="calc-tipo-btn g-press p-3.5 rounded-2xl border-2 border-g-outline bg-g-surface hover:border-white/30 text-left">
+                                        <span class="block font-display font-bold text-sm text-g-text">Preto</span>
+                                        <span class="text-xs text-g-subtext">Encorpado</span>
+                                    </button>
+                                    <button type="button" data-tipo="fradinho" class="calc-tipo-btn g-press p-3.5 rounded-2xl border-2 border-g-outline bg-g-surface hover:border-white/30 text-left">
+                                        <span class="block font-display font-bold text-sm text-g-text">Fradinho / Corda</span>
+                                        <span class="text-xs text-g-subtext">Grão firme</span>
+                                    </button>
+                                    <button type="button" data-tipo="branco" class="calc-tipo-btn g-press p-3.5 rounded-2xl border-2 border-g-outline bg-g-surface hover:border-white/30 text-left">
+                                        <span class="block font-display font-bold text-sm text-g-text">Branco</span>
+                                        <span class="text-xs text-g-subtext">Dobradinha/Salada</span>
+                                    </button>
+                                    <button type="button" data-tipo="jalo" class="calc-tipo-btn g-press p-3.5 rounded-2xl border-2 border-g-outline bg-g-surface hover:border-white/30 text-left">
+                                        <span class="block font-display font-bold text-sm text-g-text">Jalo / Mulatinho</span>
+                                        <span class="text-xs text-g-subtext">Caldo avermelhado</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Barra Material 3 Expressive de Rendimento -->
+                            <div>
+                                <div class="flex justify-between items-center mb-2">
+                                    <label for="m3-rendimento-slider" class="text-xs font-semibold uppercase tracking-wider text-g-subtext">2. Rendimento (Arraste a barra)</label>
+                                    <span id="m3-porcoes-badge" class="px-3.5 py-1 rounded-full bg-g-terracottaLight border border-g-terracotta/40 text-g-terracottaDark font-semibold text-xs transition-transform duration-200">
+                                        <span id="label-porcoes">6</span> porções (<span id="label-gramas">500</span>g cru)
+                                    </span>
+                                </div>
+
+                                <div id="m3-rendimento-slider"
+                                     role="slider"
+                                     tabindex="0"
+                                     aria-label="Rendimento em porções"
+                                     aria-valuemin="2"
+                                     aria-valuemax="20"
+                                     aria-valuenow="6"
+                                     class="m3-expressive-slider">
+                                    <div class="m3-track-bg">
+                                        <div id="m3-track-fill" class="m3-track-fill"></div>
+                                        <div class="m3-step-dots" aria-hidden="true">
+                                            <span class="m3-step-dot"></span>
+                                            <span class="m3-step-dot"></span>
+                                            <span class="m3-step-dot"></span>
+                                            <span class="m3-step-dot"></span>
+                                            <span class="m3-step-dot"></span>
+                                            <span class="m3-step-dot"></span>
+                                        </div>
+                                    </div>
+                                    <div id="m3-thumb-pill" class="m3-thumb-pill"></div>
+                                </div>
+
+                                <div class="flex justify-between text-[11px] text-g-subtext mt-1">
+                                    <span>2 porções</span>
+                                    <span>8 porções</span>
+                                    <span>14 porções</span>
+                                    <span>20 porções</span>
+                                </div>
+                            </div>
+
+                            <!-- Atalhos rápidos de porções -->
+                            <div class="flex flex-wrap items-center gap-2 -mt-2">
+                                <span class="text-[11px] text-g-subtext mr-1">Atalhos:</span>
+                                <button type="button" data-porcoes="2" class="porcao-preset-btn g-press px-3 py-1 rounded-full text-xs font-medium bg-g-surface border border-g-outline hover:border-white/30 text-g-text">2 (Casal)</button>
+                                <button type="button" data-porcoes="6" class="porcao-preset-btn g-press px-3 py-1 rounded-full text-xs font-medium bg-g-surface border border-g-outline hover:border-white/30 text-g-text">6 (Família)</button>
+                                <button type="button" data-porcoes="12" class="porcao-preset-btn g-press px-3 py-1 rounded-full text-xs font-medium bg-g-surface border border-g-outline hover:border-white/30 text-g-text">12 (Reunião)</button>
+                                <button type="button" data-porcoes="20" class="porcao-preset-btn g-press px-3 py-1 rounded-full text-xs font-medium bg-g-surface border border-g-outline hover:border-white/30 text-g-text">20 (Festa)</button>
+                            </div>
+
+                            <!-- Remolho Switch Material 3 -->
+                            <label for="input-remolho" class="flex items-center justify-between gap-4 p-4 rounded-2xl bg-g-surface border-2 border-g-outline hover:border-white/25 transition-colors cursor-pointer select-none">
+                                <div>
+                                    <p class="font-medium text-sm text-g-text">Grãos deixados de molho (8h a 12h)</p>
+                                    <p class="text-xs text-g-subtext">Reduz o tempo na pressão e facilita a digestão.</p>
+                                </div>
+                                <span class="relative inline-flex items-center shrink-0">
+                                    <input type="checkbox" id="input-remolho" checked class="m3-switch-input sr-only">
+                                    <span class="m3-switch" aria-hidden="true">
+                                        <span class="m3-switch-thumb"></span>
+                                    </span>
+                                </span>
+                            </label>
+
+                            <!-- Resultados Calculados -->
+                            <div class="pt-1">
+                                <div class="flex items-center justify-between mb-3">
+                                    <h3 class="font-display font-bold text-base text-g-text">Medidas Calculadas</h3>
+                                    <button id="btn-copiar-lista" type="button" class="g-press inline-flex items-center gap-1.5 text-xs font-semibold text-g-terracotta bg-g-terracottaLight border border-g-terracotta/30 hover:bg-g-terracotta/25 px-3.5 py-2 rounded-full">
+                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+                                        Copiar lista
+                                    </button>
+                                </div>
+
+                                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3" id="resultados-grid">
+                                    <div class="p-3.5 rounded-2xl bg-g-surface border-2 border-g-outline">
+                                        <span class="text-xs text-g-subtext block">Feijão Cru</span>
+                                        <strong id="res-feijao" class="font-display text-lg font-bold text-g-text">500 g</strong>
+                                    </div>
+                                    <div class="p-3.5 rounded-2xl bg-g-surface border-2 border-g-outline">
+                                        <span class="text-xs text-g-subtext block">Água</span>
+                                        <strong id="res-agua" class="font-display text-lg font-bold text-g-text">1,5 L</strong>
+                                    </div>
+                                    <div class="p-3.5 rounded-2xl bg-g-surface border-2 border-g-outline">
+                                        <span class="text-xs text-g-subtext block">Pressão</span>
+                                        <strong id="res-tempo" class="font-display text-lg font-bold text-g-sage">18 min</strong>
+                                    </div>
+                                    <div class="p-3.5 rounded-2xl bg-g-surface border-2 border-g-outline">
+                                        <span class="text-xs text-g-subtext block">Panela</span>
+                                        <strong id="res-panela" class="font-display text-lg font-bold text-g-text">4,5 L</strong>
+                                    </div>
+                                </div>
+
+                                <div class="mt-3.5 p-4 rounded-2xl bg-g-surface border-2 border-g-outline text-xs sm:text-sm text-g-text">
+                                    <span class="font-semibold text-g-terracotta block mb-0.5">Refogado sugerido:</span>
+                                    <span id="res-temperos" class="text-g-subtext">4 dentes de alho amassados • 1/2 cebola picada • 2 folhas de louro • 1 colher (chá) cheia de sal • 2 colheres (sopa) de azeite ou óleo.</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Coluna Direita: Cronômetro Vertical Compacto ao Lado -->
+                        <div class="lg:col-span-4 liquid-glass rounded-[28px] p-5 sm:p-6 border-2 border-g-outline shadow-xl flex flex-col justify-between">
+                            <div>
+                                <div class="flex items-center justify-between gap-2 mb-3">
+                                    <span class="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-g-subtext">
+                                        <svg class="w-4 h-4 text-g-terracotta" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                        Cronômetro
+                                    </span>
+                                    <span id="timer-status-badge" class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-g-container border border-g-outline text-g-subtext">Pronto</span>
+                                </div>
+
+                                <p class="text-xs text-g-subtext mb-4 leading-relaxed">Inicie quando a válvula chiar em fogo médio.</p>
+
+                                <!-- Mostrador Vertical Compacto -->
+                                <div class="bg-g-surface border-2 border-g-outline rounded-[24px] py-7 px-3 text-center flex flex-col items-center justify-center">
+                                    <div id="timer-display" class="font-display text-5xl font-bold tracking-tight text-g-text tabular-nums leading-none">
+                                        18:00
+                                    </div>
+                                    <span class="text-[11px] uppercase tracking-widest text-g-subtext mt-2">Minutos : Segundos</span>
+                                    <div class="mt-3 flex items-center justify-center gap-1.5">
+                                        <label for="input-timer-minutos" class="text-[11px] text-g-subtext">Digitar min:</label>
+                                        <input id="input-timer-minutos" type="number" min="1" max="180" value="18" aria-label="Digitar minutos do timer" class="w-16 px-2 py-1 rounded-xl bg-g-card border-2 border-g-outline focus:border-g-terracotta focus:outline-none text-center font-display text-xs font-semibold text-g-text tabular-nums">
+                                    </div>
+                                    <div class="w-full h-1.5 rounded-full bg-g-container overflow-hidden mt-3">
+                                        <div id="timer-progress-bar" class="h-full bg-g-terracotta rounded-full transition-all duration-500" style="width: 100%"></div>
+                                    </div>
+                                    <p id="timer-subtext" class="text-[11px] text-g-terracotta mt-2">Sincronizado com a calculadora</p>
+                                </div>
+                            </div>
+
+                            <div class="space-y-3 mt-5">
+                                <div class="grid grid-cols-2 gap-2">
+                                    <button id="btn-timer-start" type="button" class="g-press py-3 px-3 rounded-full bg-g-terracotta hover:bg-g-terracottaDark text-[#16191E] font-semibold text-xs sm:text-sm flex items-center justify-center gap-1.5">
+                                        <span id="btn-timer-icon" class="inline-flex items-center justify-center">
+                                            <svg class="w-4 h-4 shrink-0" fill="currentColor" viewBox="0 0 20 20"><path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z"/></svg>
+                                        </span>
+                                        <span id="btn-timer-label">Iniciar</span>
+                                    </button>
+                                    <button id="btn-timer-reset" type="button" class="g-press py-3 px-3 rounded-full bg-g-container border-2 border-g-outline hover:border-white/30 text-g-text font-medium text-xs sm:text-sm">
+                                        Zerar
+                                    </button>
+                                </div>
+
+                                <div class="grid grid-cols-4 gap-1.5 pt-2 border-t-2 border-g-outline">
+                                    <button type="button" data-adjust="-5" class="timer-adjust-btn g-press py-1.5 rounded-full bg-g-surface border-2 border-g-outline hover:border-white/30 text-xs font-medium text-g-text">-5m</button>
+                                    <button type="button" data-adjust="-1" class="timer-adjust-btn g-press py-1.5 rounded-full bg-g-surface border-2 border-g-outline hover:border-white/30 text-xs font-medium text-g-text">-1m</button>
+                                    <button type="button" data-adjust="1" class="timer-adjust-btn g-press py-1.5 rounded-full bg-g-surface border-2 border-g-outline hover:border-white/30 text-xs font-medium text-g-text">+1m</button>
+                                    <button type="button" data-adjust="5" class="timer-adjust-btn g-press py-1.5 rounded-full bg-g-surface border-2 border-g-outline hover:border-white/30 text-xs font-medium text-g-text">+5m</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SLIDE 3: Receitas Clássicas Interativas -->
+            <section data-panel="3" class="slide-panel inactive-panel py-8 sm:py-12">
+                <div class="max-w-6xl mx-auto px-4 sm:px-6">
+                    <div class="mb-6">
+                        <h2 class="font-display text-2xl sm:text-3xl font-bold text-g-text tracking-tight">Receitas Passo a Passo</h2>
+                        <p class="text-sm text-g-subtext mt-1">Marque os ingredientes e acompanhe cada etapa do preparo.</p>
+                    </div>
+
+                    <div class="flex flex-wrap gap-2 mb-6" id="receitas-tabs">
+                        <button type="button" data-receita="carioca" class="receita-tab-btn g-press px-5 py-2.5 rounded-full font-semibold text-xs sm:text-sm bg-g-terracotta text-[#16191E] border-2 border-g-terracotta">
+                            Feijão Carioca do Dia a Dia
+                        </button>
+                        <button type="button" data-receita="tropeiro" class="receita-tab-btn g-press px-5 py-2.5 rounded-full font-medium text-xs sm:text-sm bg-g-card border-2 border-g-outline text-g-text hover:border-white/30">
+                            Feijão Tropeiro Mineiro
+                        </button>
+                        <button type="button" data-receita="feijoada" class="receita-tab-btn g-press px-5 py-2.5 rounded-full font-medium text-xs sm:text-sm bg-g-card border-2 border-g-outline text-g-text hover:border-white/30">
+                            Feijão Preto Completo
+                        </button>
+                    </div>
+
+                    <div id="receita-conteudo" class="liquid-glass rounded-[28px] p-6 sm:p-8 border-2 border-g-outline shadow-xl"></div>
+                </div>
+            </section>
+
+            <!-- SLIDE 4: Guia Técnico & Regras de Ouro -->
+            <section data-panel="4" class="slide-panel inactive-panel py-8 sm:py-12">
+                <div class="max-w-6xl mx-auto px-4 sm:px-6">
+                    <div class="mb-6">
+                        <h2 class="font-display text-2xl sm:text-3xl font-bold text-g-text tracking-tight">Segredo do Caldo & Anotações</h2>
+                        <p class="text-sm text-g-subtext mt-1">Anotações de quem cozinha todo dia para acertar textura e tempero.</p>
+                    </div>
+
+                    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                        <div class="g-press liquid-glass p-6 rounded-[24px] border-2 border-g-outline">
+                            <span class="w-9 h-9 rounded-full bg-g-terracottaLight border border-g-terracotta/30 text-g-terracotta font-display font-bold text-sm flex items-center justify-center shrink-0 aspect-square mb-4">1</span>
+                            <h3 class="font-display font-bold text-lg text-g-text mb-1.5">Deixar de molho vale a pena</h3>
+                            <p class="text-sm text-g-subtext leading-relaxed">Deixar de molho por 8 a 12 horas encurta o tempo de fogo, cozinha mais por igual e pesa menos no estômago. Lembre de trocar a água antes de ir para a panela.</p>
+                        </div>
+
+                        <div class="g-press liquid-glass p-6 rounded-[24px] border-2 border-g-outline">
+                            <span class="w-9 h-9 rounded-full bg-g-terracottaLight border border-g-terracotta/30 text-g-terracotta font-display font-bold text-sm flex items-center justify-center shrink-0 aspect-square mb-4">2</span>
+                            <h3 class="font-display font-bold text-lg text-g-text mb-1.5">Sal só no final do refogado</h3>
+                            <p class="text-sm text-g-subtext leading-relaxed">Se colocar sal antes de amolecer, a casca demora mais a ceder. Cozinhe só com água e louro e acerte o sal quando for engrossar o caldo.</p>
+                        </div>
+
+                        <div class="g-press liquid-glass p-6 rounded-[24px] border-2 border-g-outline">
+                            <span class="w-9 h-9 rounded-full bg-g-terracottaLight border border-g-terracotta/30 text-g-terracotta font-display font-bold text-sm flex items-center justify-center shrink-0 aspect-square mb-4">3</span>
+                            <h3 class="font-display font-bold text-lg text-g-text mb-1.5">Ponto de concha sem engrossante</h3>
+                            <p class="text-sm text-g-subtext leading-relaxed">Amasse uma concha de feijão cozido contra a lateral da panela e deixe ferver destampado por uns 5 minutos. O próprio amido do grão dá o caldo cremoso.</p>
+                        </div>
+
+                        <div class="g-press liquid-glass p-6 rounded-[24px] border-2 border-g-outline">
+                            <span class="w-9 h-9 rounded-full bg-g-terracottaLight border border-g-terracotta/30 text-g-terracotta font-display font-bold text-sm flex items-center justify-center shrink-0 aspect-square mb-4">4</span>
+                            <h3 class="font-display font-bold text-lg text-g-text mb-1.5">Temperos que mudam o prato</h3>
+                            <p class="text-sm text-g-subtext leading-relaxed">Além do alho e cebola, experimente coentro fresco e pimenta-de-cheiro no final, cubos de jerimum (abóbora) ou maxixe no caldo, ou farinha d'água na hora de servir.</p>
+                        </div>
+
+                        <div class="g-press liquid-glass p-6 rounded-[24px] border-2 border-g-outline">
+                            <span class="w-9 h-9 rounded-full bg-g-terracottaLight border border-g-terracotta/30 text-g-terracotta font-display font-bold text-sm flex items-center justify-center shrink-0 aspect-square mb-4">5</span>
+                            <h3 class="font-display font-bold text-lg text-g-text mb-1.5">Guardar sem temperar</h3>
+                            <p class="text-sm text-g-subtext leading-relaxed">Se for congelar em potes por até 3 meses, guarde o feijão só cozido e refogue com alho, cebola e ervas frescas no dia em que for comer.</p>
+                        </div>
+
+                        <div class="g-press liquid-glass bg-g-terracottaLight p-6 rounded-[24px] border-2 border-g-terracotta/40 flex flex-col justify-between">
+                            <div>
+                                <span class="text-xs font-semibold uppercase tracking-wider text-g-terracotta">Na Mesa Brasileira</span>
+                                <h3 class="font-display font-bold text-lg text-g-text mt-1 mb-1.5">Arroz, Feijão e Companhia</h3>
+                                <p class="text-sm text-g-subtext leading-relaxed">O clássico de todo dia se completa bem: um completa os aminoácidos do outro e ainda pede farofa, salada ou um pedaço de jerimum cozido.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- Setas Laterais em Liquid Glass (wrapper fixo para não conflitar com .liquid-glass/.g-press) -->
+    <div class="fixed left-2.5 sm:left-5 top-1/2 -translate-y-1/2 z-40 pointer-events-none">
+        <button id="btn-prev-slide" type="button" aria-label="Página anterior" title="Página anterior (←)"
+            class="page-arrow-btn pointer-events-auto g-press liquid-glass is-disabled w-10 h-10 sm:w-12 sm:h-12 rounded-full flex items-center justify-center text-g-text">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+            </svg>
+        </button>
+    </div>
+
+    <div class="fixed right-2.5 sm:right-5 top-1/2 -translate-y-1/2 z-40 pointer-events-none">
+        <button id="btn-next-slide" type="button" aria-label="Próxima página" title="Próxima página (→)"
+            class="page-arrow-btn pointer-events-auto g-press liquid-glass w-10 h-10 sm:w-12 sm:h-12 rounded-full flex items-center justify-center text-g-text">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+            </svg>
+        </button>
+    </div>
+
+    <!-- Indicador Flutuante de Páginas em Liquid Glass -->
+    <div class="fixed bottom-4 left-1/2 -translate-x-1/2 z-30 pointer-events-none">
+        <div id="page-dots-bar" class="pointer-events-auto liquid-glass px-3.5 py-2 rounded-full flex items-center gap-2">
+            <button type="button" data-slide="0" aria-label="Ir para Início" class="page-dot is-active"></button>
+            <button type="button" data-slide="1" aria-label="Ir para Variedades" class="page-dot"></button>
+            <button type="button" data-slide="2" aria-label="Ir para Calculadora & Timer" class="page-dot"></button>
+            <button type="button" data-slide="3" aria-label="Ir para Receitas" class="page-dot"></button>
+            <button type="button" data-slide="4" aria-label="Ir para Guia Técnico" class="page-dot"></button>
+        </div>
+    </div>
+
+    <!-- Container de Notificações Toast -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Rodapé Minimalista -->
+    <footer class="relative z-10 pt-8 pb-20 px-4 sm:px-6 border-t-2 border-g-outline mt-8">
+        <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-g-subtext">
+            <span class="font-display font-semibold text-g-text">Feijão.br</span>
+            <span>© 2026 Gemini e Marlony • Guia Culinário & Calculadora Interativa</span>
+        </div>
+    </footer>
+
+    <!-- Scripts de Física de Arrastar, Vidro Realista e Funcionalidades -->
+    <script>
+        // =========================================================
+        // 1. FÍSICA DE PUXAR BORDA SEM TIRAR DO LUGAR
+        // =========================================================
+        let elementoArrastado = null;
+        let inicioX = 0;
+        let inicioY = 0;
+        let arrastouSignificativamente = false;
+
+        document.addEventListener('pointerdown', (e) => {
+            const alvo = e.target.closest('.g-press');
+            if (!alvo) return;
+
+            elementoArrastado = alvo;
+            inicioX = e.clientX;
+            inicioY = e.clientY;
+            arrastouSignificativamente = false;
+
+            alvo.classList.add('is-dragging');
+            alvo.style.transform = 'translate3d(0px, 1.5px, 0px) scale(0.985)';
+
+            // Ondulação discreta no ponto do toque
+            const rect = alvo.getBoundingClientRect();
+            const ripple = document.createElement('span');
+            const size = Math.max(rect.width, rect.height);
+            ripple.style.width = ripple.style.height = `${size}px`;
+            ripple.style.left = `${e.clientX - rect.left - size / 2}px`;
+            ripple.style.top = `${e.clientY - rect.top - size / 2}px`;
+            ripple.className = 'g-ripple';
+            alvo.appendChild(ripple);
+            setTimeout(() => ripple.remove(), 550);
+        });
+
+        document.addEventListener('pointermove', (e) => {
+            if (!elementoArrastado) return;
+
+            const deltaX = e.clientX - inicioX;
+            const deltaY = e.clientY - inicioY;
+
+            if (Math.abs(deltaX) > 6 || Math.abs(deltaY) > 6) {
+                arrastouSignificativamente = true;
+            }
+
+            // Deslocamento mínimo para manter o elemento no lugar, com foco na borda/deformação sutil
+            const pullY = deltaY >= 0
+                ? 4.5 * (1 - Math.exp(-deltaY / 70))
+                : -3 * (1 - Math.exp(deltaY / 50));
+
+            const pullX = Math.sign(deltaX) * 3.5 * (1 - Math.exp(-Math.abs(deltaX) / 70));
+
+            // Puxão sutil nas bordas (border-radius assimétrico leve) sem sair do lugar
+            const puxarBaixo = Math.max(0, deltaY);
+            const bordaInferior = Math.min(28, 16 + puxarBaixo * 0.22).toFixed(1);
+            const bordaSuperior = Math.max(8, 16 - puxarBaixo * 0.08).toFixed(1);
+
+            const scaleX = (0.985 + Math.abs(pullX) * 0.0015).toFixed(4);
+            const scaleY = (0.985 + Math.max(0, pullY) * 0.002).toFixed(4);
+
+            elementoArrastado.style.transform =
+                `translate3d(${pullX.toFixed(1)}px, ${(pullY + 1.5).toFixed(1)}px, 0px) scale(${scaleX}, ${scaleY})`;
+            elementoArrastado.style.borderRadius =
+                `${bordaSuperior}px ${bordaSuperior}px ${bordaInferior}px ${bordaInferior}px`;
+        });
+
+        function finalizarArrasto() {
+            if (!elementoArrastado) return;
+            const el = elementoArrastado;
+            elementoArrastado = null;
+
+            el.classList.remove('is-dragging');
+            // Retorna suavemente para a posição e borda originais
+            el.style.transform = '';
+            el.style.borderRadius = '';
+
+            if (arrastouSignificativamente) {
+                const bloquearClique = (ev) => {
+                    ev.stopPropagation();
+                    ev.preventDefault();
+                };
+                el.addEventListener('click', bloquearClique, { capture: true, once: true });
+                setTimeout(() => {
+                    el.removeEventListener('click', bloquearClique, { capture: true });
+                }, 60);
+            }
+        }
+
+        document.addEventListener('pointerup', finalizarArrasto);
+        document.addEventListener('pointercancel', finalizarArrasto);
+
+        // =========================================================
+        // 2. REFRAÇÃO SUTIL DO VIDRO AO PASSAR SOBRE OS ELEMENTOS
+        // =========================================================
+        document.addEventListener('pointermove', (e) => {
+            document.querySelectorAll('.liquid-glass').forEach(vidro => {
+                const rect = vidro.getBoundingClientRect();
+                const pertoHorizontal = e.clientX >= rect.left - 30 && e.clientX <= rect.right + 30;
+                const pertoVertical = e.clientY >= rect.top - 20 && e.clientY <= rect.bottom + 35;
+                if (pertoHorizontal && pertoVertical) {
+                    vidro.style.setProperty('--mx', `${(e.clientX - rect.left).toFixed(0)}px`);
+                    vidro.style.setProperty('--my', `${(e.clientY - rect.top).toFixed(0)}px`);
+                    vidro.classList.add('glass-refracting');
+                } else {
+                    vidro.classList.remove('glass-refracting');
+                }
+            });
+        });
+
+        function pulsarRefracaoVidroTopo() {
+            const pilulasTopo = document.querySelectorAll('#glass-header .liquid-glass');
+            pilulasTopo.forEach((pill, i) => {
+                setTimeout(() => {
+                    pill.classList.add('glass-refracting');
+                    setTimeout(() => pill.classList.remove('glass-refracting'), 450);
+                }, i * 40);
+            });
+        }
+
+        // =========================================================
+        // 3. NAVEGAÇÃO DESLIZANTE LATERAL (SEM DESCER A PÁGINA)
+        // =========================================================
+        let slideAtual = 0;
+        const slidesTrack = document.getElementById('slides-track');
+        const paineis = document.querySelectorAll('.slide-panel');
+        const navPills = document.querySelectorAll('.nav-pill');
+
+        const iconesPagina = {
+            home: '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1v-9.5z"/></svg>',
+            beans: '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.5 3C12.5 3 9.5 6.2 8.2 9.4C6.9 12.6 4 14.5 4 18C4 20.5 6.2 22 9 22C14.5 22 20 16.5 20 10C20 5.8 18.5 3 16.5 3z"/><path stroke-linecap="round" d="M10 15c1.8-1 3.2-2.8 4-5"/></svg>',
+            calc: '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>',
+            recipe: '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>',
+            guide: '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>'
+        };
+
+        // Prepara cada botão de navegação do topo com letras animáveis + camada de ícone deslizante
+        document.querySelectorAll('#glass-header .nav-pill').forEach(pill => {
+            const labelEl = pill.querySelector('span:last-child') || pill;
+            if (labelEl.children.length > 0 || labelEl.querySelector('.nav-swap-wrap')) return;
+
+            const textoOriginal = labelEl.textContent.trim();
+            if (!textoOriginal) return;
+
+            const iconKey = pill.dataset.icon || 'home';
+            const swapWrap = document.createElement('span');
+            swapWrap.className = 'nav-swap-wrap';
+            swapWrap.innerHTML = `
+                <span class="nav-text-layer">${[...textoOriginal].map(char => `<span class="nav-letter">${char === ' ' ? '\u00A0' : char}</span>`).join('')}</span>
+                <span class="nav-icon-layer">${iconesPagina[iconKey] || iconesPagina.home}</span>
+            `;
+            labelEl.textContent = '';
+            labelEl.appendChild(swapWrap);
+        });
+
+        // Prepara cada botão de navegação do topo com ícone visível e texto expansível ao clicar
+        document.querySelectorAll('#glass-header nav .nav-pill').forEach(pill => {
+            const swapWrap = pill.querySelector('.nav-swap-wrap');
+            const textoOriginal = swapWrap
+                ? [...swapWrap.querySelectorAll('.nav-text-layer .nav-letter')].map(el => el.textContent).join('').replace(/\u00A0/g, ' ').trim()
+                : pill.textContent.trim();
+            if (!textoOriginal) return;
+
+            const iconKey = pill.dataset.icon || 'home';
+            const iconWrap = document.createElement('span');
+            iconWrap.className = 'nav-static-icon inline-flex items-center justify-center';
+            iconWrap.innerHTML = iconesPagina[iconKey] || iconesPagina.home;
+
+            const labelWrap = document.createElement('span');
+            labelWrap.className = 'nav-expand-label';
+
+            [...textoOriginal].forEach(char => {
+                const span = document.createElement('span');
+                span.className = 'nav-letter';
+                span.textContent = char === ' ' ? '\u00A0' : char;
+                labelWrap.appendChild(span);
+            });
+
+            pill.textContent = '';
+            pill.appendChild(iconWrap);
+            pill.appendChild(labelWrap);
+        });
+
+        function calcularLargurasNavPills() {
+            document.querySelectorAll('#glass-header nav .nav-pill').forEach(pill => {
+                const iconEl = pill.querySelector('.nav-static-icon');
+                const labelEl = pill.querySelector('.nav-expand-label');
+                if (!iconEl || !labelEl) return;
+
+                const prevMax = labelEl.style.maxWidth;
+                labelEl.style.maxWidth = 'none';
+                const labelWidth = Math.ceil(labelEl.scrollWidth);
+                labelEl.style.maxWidth = prevMax;
+
+                // padding-left (14px) + icon (16px) + gap (7.2px) + labelWidth + padding-right (15.2px)
+                const totalPx = Math.ceil(14 + 16 + 7.2 + labelWidth + 15.2 + 3);
+                pill.style.setProperty('--pill-expanded-w', `${totalPx}px`);
+            });
+        }
+
+        calcularLargurasNavPills();
+        if (document.fonts && document.fonts.ready) {
+            document.fonts.ready.then(calcularLargurasNavPills);
+        }
+        window.addEventListener('resize', calcularLargurasNavPills);
+
+        function expandirBotaoTopo(pillAtivo) {
+            document.querySelectorAll('#glass-header nav .nav-pill').forEach(pill => {
+                if (pill === pillAtivo) {
+                    pill.classList.add('nav-expanded');
+                } else {
+                    pill.classList.remove('nav-expanded');
+                }
+            });
+        }
+
+        function animarLetrasDoBotao(pill) {
+            expandirBotaoTopo(pill);
+            const letras = pill.querySelectorAll('.nav-letter');
+
+            letras.forEach((letra, idx) => {
+                setTimeout(() => {
+                    letra.classList.add('letter-pop');
+                    setTimeout(() => {
+                        letra.classList.remove('letter-pop');
+                    }, 280);
+                }, idx * 24);
+            });
+        }
+
+        const totalSlides = paineis.length;
+        const btnPrevSlide = document.getElementById('btn-prev-slide');
+        const btnNextSlide = document.getElementById('btn-next-slide');
+        let slideTransitionTimeout = null;
+
+        const pageDots = document.querySelectorAll('#page-dots-bar .page-dot');
+
+        function atualizarSetasPagina() {
+            if (btnPrevSlide) {
+                btnPrevSlide.classList.toggle('is-disabled', slideAtual <= 0);
+                btnPrevSlide.setAttribute('aria-disabled', slideAtual <= 0 ? 'true' : 'false');
+            }
+            if (btnNextSlide) {
+                btnNextSlide.classList.toggle('is-disabled', slideAtual >= totalSlides - 1);
+                btnNextSlide.setAttribute('aria-disabled', slideAtual >= totalSlides - 1 ? 'true' : 'false');
+            }
+            pageDots.forEach((dot, idx) => {
+                dot.classList.toggle('is-active', idx === slideAtual);
+            });
+        }
+
+        pageDots.forEach(dot => {
+            dot.addEventListener('click', () => {
+                const destino = parseInt(dot.dataset.slide, 10);
+                if (!isNaN(destino)) irParaSlide(destino);
+            });
+        });
+
+        function irParaSlide(indice) {
+            if (indice < 0 || indice >= totalSlides || indice === slideAtual) return;
+            slideAtual = indice;
+
+            clearTimeout(slideTransitionTimeout);
+            pulsarRefracaoVidroTopo();
+            atualizarSetasPagina();
+
+            paineis.forEach((painel, idx) => {
+                if (idx === indice) {
+                    painel.classList.remove('inactive-panel');
+                    painel.classList.remove('g-enter');
+                    void painel.offsetWidth;
+                    painel.classList.add('g-enter');
+                }
+            });
+
+            slidesTrack.style.transform = `translateX(-${indice * 20}%)`;
+
+            navPills.forEach(pill => {
+                const targetSlide = parseInt(pill.dataset.slide, 10);
+                if (pill.closest('nav')) {
+                    if (targetSlide === indice) {
+                        pill.classList.remove('liquid-glass');
+                        pill.classList.add('liquid-glass-active');
+                        pill.classList.add('nav-expanded');
+                    } else {
+                        pill.classList.remove('liquid-glass-active');
+                        pill.classList.add('liquid-glass');
+                        pill.classList.remove('nav-expanded');
+                    }
+                }
+            });
+
+            slideTransitionTimeout = setTimeout(() => {
+                paineis.forEach((painel, idx) => {
+                    if (idx !== slideAtual) {
+                        painel.classList.add('inactive-panel');
+                    }
+                });
+                window.scrollTo({ top: 0, behavior: 'instant' });
+            }, 860);
+        }
+
+        navPills.forEach(pill => {
+            pill.addEventListener('click', () => {
+                if (pill.closest('#glass-header nav')) {
+                    animarLetrasDoBotao(pill);
+                }
+                const destino = parseInt(pill.dataset.slide, 10);
+                if (!isNaN(destino)) irParaSlide(destino);
+            });
+        });
+
+        if (btnPrevSlide) {
+            btnPrevSlide.addEventListener('click', () => {
+                if (slideAtual > 0) irParaSlide(slideAtual - 1);
+            });
+        }
+
+        if (btnNextSlide) {
+            btnNextSlide.addEventListener('click', () => {
+                if (slideAtual < totalSlides - 1) irParaSlide(slideAtual + 1);
+            });
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (
+                e.altKey || e.ctrlKey || e.metaKey || e.shiftKey ||
+                ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName) ||
+                e.target.isContentEditable ||
+                e.target.closest('[role="slider"]')
+            ) {
+                return;
+            }
+            if (e.key === 'ArrowLeft' && slideAtual > 0) {
+                e.preventDefault();
+                irParaSlide(slideAtual - 1);
+            } else if (e.key === 'ArrowRight' && slideAtual < totalSlides - 1) {
+                e.preventDefault();
+                irParaSlide(slideAtual + 1);
+            }
+        });
+
+        atualizarSetasPagina();
+
+        // =========================================================
+        // 4. DADOS DAS VARIEDADES (ILUSTRAÇÕES SVG & LIQUID GLASS)
+        // =========================================================
+        const variedadesData = [
+            {
+                nome: 'Feijão Carioca',
+                calcTipo: 'carioca',
+                apelido: 'Dia a dia',
+                categoria: 'caldo',
+                corBadge: 'bg-g-terracottaLight text-g-terracotta border border-g-terracotta/30',
+                tempoPressao: '15–20 min',
+                descricao: 'Casca fina e alto teor de amido, produzindo um caldo claro, cremoso e uniforme.',
+                idealPara: 'Feijão cotidiano, tutu e caldinho.',
+                ilustracao: `<svg viewBox="0 0 96 54" class="w-20 h-12 shrink-0" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <ellipse cx="48" cy="27" rx="34" ry="18" transform="rotate(-14 48 27)" fill="#D89B72" stroke="#F1D0B5" stroke-width="2"/>
+                    <path d="M22 33C33 25 46 21 59 17C66 15 72 16 76 19" stroke="#7A3E24" stroke-width="2.5" stroke-linecap="round"/>
+                    <path d="M26 37C37 29 49 25 62 21C67 20 71 21 74 23" stroke="#8F4B2C" stroke-width="1.8" stroke-linecap="round"/>
+                    <ellipse cx="42" cy="18" rx="9" ry="3" transform="rotate(-16 42 18)" fill="#FFF2E6" fill-opacity="0.35"/>
+                </svg>`
+            },
+            {
+                nome: 'Feijão Preto',
+                calcTipo: 'preto',
+                apelido: 'Encorpado',
+                categoria: 'caldo',
+                corBadge: 'bg-white/10 text-gray-200 border border-white/20',
+                tempoPressao: '20–25 min',
+                descricao: 'Grão escuro e brilhante que forma caldo denso e aromático, ideal para carnes defumadas.',
+                idealPara: 'Feijoada, feijão mexido e sopas.',
+                ilustracao: `<svg viewBox="0 0 96 54" class="w-20 h-12 shrink-0" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <ellipse cx="48" cy="27" rx="34" ry="18" transform="rotate(-14 48 27)" fill="#1A1D24" stroke="#5A6270" stroke-width="2"/>
+                    <path d="M40 24C44 22 50 22 54 25" stroke="#8FA1B8" stroke-width="2.2" stroke-linecap="round"/>
+                    <ellipse cx="40" cy="17" rx="10" ry="3.2" transform="rotate(-15 40 17)" fill="#FFFFFF" fill-opacity="0.22"/>
+                    <circle cx="62" cy="20" r="2.2" fill="#FFFFFF" fill-opacity="0.25"/>
+                </svg>`
+            },
+            {
+                nome: 'Feijão Fradinho / Corda',
+                calcTipo: 'fradinho',
+                apelido: 'Grão firme',
+                categoria: 'salada',
+                corBadge: 'bg-g-sageLight text-g-sage border border-g-sage/30',
+                tempoPressao: '10–15 min',
+                descricao: 'Mantém a integridade do grão após o cozimento sem formar caldo espesso.',
+                idealPara: 'Baião de dois, tropeiro e saladas frias.',
+                ilustracao: `<svg viewBox="0 0 96 54" class="w-20 h-12 shrink-0" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <ellipse cx="48" cy="27" rx="34" ry="18" transform="rotate(-14 48 27)" fill="#E9D8BE" stroke="#FFF6E8" stroke-width="2"/>
+                    <path d="M41 20C44 17 51 17 55 21C58 24 56 29 51 30C46 31 40 28 40 23" fill="#2A2421" stroke="#574A43" stroke-width="1.5"/>
+                    <ellipse cx="34" cy="22" rx="7" ry="2.5" transform="rotate(-18 34 22)" fill="#FFFFFF" fill-opacity="0.45"/>
+                </svg>`
+            },
+            {
+                nome: 'Feijão Branco',
+                calcTipo: 'branco',
+                apelido: 'Aveludado',
+                categoria: 'salada',
+                corBadge: 'bg-amber-400/15 text-amber-300 border border-amber-400/30',
+                tempoPressao: '18–22 min',
+                descricao: 'Grãos macios que absorvem intensamente temperos, ervas e molhos cozidos.',
+                idealPara: 'Dobradinha, cassoulet e saladas.',
+                ilustracao: `<svg viewBox="0 0 96 54" class="w-20 h-12 shrink-0" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <ellipse cx="48" cy="27" rx="35" ry="18.5" transform="rotate(-12 48 27)" fill="#F5F0E6" stroke="#FFFFFF" stroke-width="2"/>
+                    <path d="M41 25C46 23 52 23 56 26" stroke="#C7B9A5" stroke-width="2" stroke-linecap="round"/>
+                    <ellipse cx="38" cy="18" rx="9" ry="2.8" transform="rotate(-14 38 18)" fill="#FFFFFF" fill-opacity="0.7"/>
+                </svg>`
+            },
+            {
+                nome: 'Feijão Mulatinho',
+                calcTipo: 'jalo',
+                apelido: 'Nordestino',
+                categoria: 'caldo',
+                corBadge: 'bg-rose-400/15 text-rose-300 border border-rose-400/30',
+                tempoPressao: '18–22 min',
+                descricao: 'Coloração marrom-avermelhada uniforme com caldo rico e sabor suave.',
+                idealPara: 'Com coentro, jerimum, maxixe ou farinha d\'água.',
+                ilustracao: `<svg viewBox="0 0 96 54" class="w-20 h-12 shrink-0" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <ellipse cx="48" cy="27" rx="34" ry="18" transform="rotate(-14 48 27)" fill="#965642" stroke="#D29580" stroke-width="2"/>
+                    <path d="M40 25C45 23 51 23 55 26" stroke="#5C2D1F" stroke-width="2.2" stroke-linecap="round"/>
+                    <ellipse cx="39" cy="18" rx="8.5" ry="2.8" transform="rotate(-15 39 18)" fill="#FFD8CC" fill-opacity="0.28"/>
+                </svg>`
+            },
+            {
+                nome: 'Feijão Jalo Roxo',
+                calcTipo: 'jalo',
+                apelido: 'Grão graúdo',
+                categoria: 'caldo',
+                corBadge: 'bg-purple-400/15 text-purple-300 border border-purple-400/30',
+                tempoPressao: '20 min',
+                descricao: 'Grãos alongados de sabor marcante, muito presentes na culinária mineira.',
+                idealPara: 'Feijão tropeiro e cozidos rústicos.',
+                ilustracao: `<svg viewBox="0 0 96 54" class="w-20 h-12 shrink-0" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <ellipse cx="48" cy="27" rx="35" ry="18" transform="rotate(-13 48 27)" fill="#784058" stroke="#C288A1" stroke-width="2"/>
+                    <path d="M40 25C45 23 51 23 56 26" stroke="#471E30" stroke-width="2.2" stroke-linecap="round"/>
+                    <ellipse cx="39" cy="18" rx="9" ry="2.8" transform="rotate(-14 39 18)" fill="#F9D8E8" fill-opacity="0.28"/>
+                </svg>`
+            }
+        ];
+
+        function renderizarVariedades(filtro = 'todos') {
+            const grid = document.getElementById('grid-variedades');
+            const filtrados = filtro === 'todos'
+                ? variedadesData
+                : variedadesData.filter(v => v.categoria === filtro);
+
+            grid.innerHTML = filtrados.map((item, idx) => `
+                <article style="animation-delay: ${idx * 40}ms" class="g-enter g-press liquid-glass rounded-[24px] p-5 border-2 border-g-outline hover:border-white/30 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-3">
+                            <span class="px-3 py-1 rounded-full text-xs font-semibold ${item.corBadge}">${item.apelido}</span>
+                            <span class="text-xs font-medium text-g-subtext">${item.tempoPressao}</span>
+                        </div>
+                        <div class="flex items-center justify-between gap-3 mb-2.5">
+                            <h3 class="font-display text-lg font-bold text-g-text">${item.nome}</h3>
+                            ${item.ilustracao}
+                        </div>
+                        <p class="text-sm text-g-subtext leading-relaxed mb-4">${item.descricao}</p>
+                    </div>
+                    <div class="pt-3 border-t-2 border-g-outline flex items-center justify-between gap-2 text-xs text-g-text">
+                        <div>
+                            <span class="font-semibold text-g-subtext">Indicação:</span> ${item.idealPara}
+                        </div>
+                        <button type="button" data-calc-tipo="${item.calcTipo}" class="usar-calc-btn shrink-0 px-2.5 py-1 rounded-full bg-g-terracottaLight border border-g-terracotta/30 text-g-terracottaDark hover:bg-g-terracotta hover:text-[#16191E] font-semibold text-[11px] transition-colors">
+                            Calcular →
+                        </button>
+                    </div>
+                </article>
+            `).join('');
+
+            grid.querySelectorAll('.usar-calc-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const tipo = btn.dataset.calcTipo;
+                    const alvoBtn = document.querySelector(`.calc-tipo-btn[data-tipo="${tipo}"]`);
+                    if (alvoBtn) alvoBtn.click();
+                    irParaSlide(2);
+                });
+            });
+        }
+
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.filter-btn').forEach(b => {
+                    b.classList.remove('bg-g-terracotta', 'text-[#16191E]', 'border-g-terracotta', 'font-semibold');
+                    b.classList.add('bg-g-card', 'border-g-outline', 'text-g-text', 'font-medium');
+                });
+                btn.classList.remove('bg-g-card', 'border-g-outline', 'text-g-text', 'font-medium');
+                btn.classList.add('bg-g-terracotta', 'text-[#16191E]', 'border-g-terracotta', 'font-semibold');
+                renderizarVariedades(btn.dataset.filter);
+            });
+        });
+
+        // =========================================================
+        // 5. CALCULADORA & TIMER
+        // =========================================================
+        const temposBase = {
+            carioca: { remolho: 18, semRemolho: 32, aguaMult: 3.0 },
+            preto: { remolho: 22, semRemolho: 38, aguaMult: 3.2 },
+            fradinho: { remolho: 12, semRemolho: 22, aguaMult: 2.5 },
+            branco: { remolho: 20, semRemolho: 35, aguaMult: 3.0 },
+            jalo: { remolho: 20, semRemolho: 35, aguaMult: 3.0 }
+        };
+
+        let estadoCalc = { tipo: 'carioca', porcoes: 6, remolho: true };
+
+        function atualizarCalculadora() {
+            const gramasFeijao = Math.round((estadoCalc.porcoes / 6) * 500);
+            const config = temposBase[estadoCalc.tipo];
+            const litrosAgua = ((gramasFeijao / 1000) * config.aguaMult).toFixed(1).replace('.', ',');
+            const tempoMin = estadoCalc.remolho ? config.remolho : config.semRemolho;
+            const panelaLitros = gramasFeijao <= 500 ? '4,5 L' : gramasFeijao <= 1000 ? '6,0 L' : '7,0 L+';
+
+            const dentesAlho = Math.max(2, Math.round((gramasFeijao / 500) * 4));
+            const folhasLouro = Math.max(1, Math.round((gramasFeijao / 500) * 2));
+            const colheresSal = ((gramasFeijao / 500) * 1).toFixed(1).replace('.0', '');
+
+            document.getElementById('label-porcoes').textContent = estadoCalc.porcoes;
+            document.getElementById('label-gramas').textContent = gramasFeijao;
+            document.getElementById('res-feijao').textContent = gramasFeijao >= 1000
+                ? `${(gramasFeijao / 1000).toFixed(2).replace('.', ',')} kg`
+                : `${gramasFeijao} g`;
+            document.getElementById('res-agua').textContent = `${litrosAgua} L`;
+            document.getElementById('res-tempo').textContent = `${tempoMin} min`;
+            document.getElementById('res-panela').textContent = panelaLitros;
+            ['res-feijao', 'res-agua', 'res-tempo', 'res-panela'].forEach(id => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                el.classList.remove('value-pop');
+                void el.offsetWidth;
+                el.classList.add('value-pop');
+            });
+            document.getElementById('res-temperos').textContent =
+                `${dentesAlho} dentes de alho amassados • ${gramasFeijao > 600 ? '1 cebola média' : '1/2 cebola'} picada • ${folhasLouro} folha(s) de louro • ${colheresSal} colher(es) de chá de sal • opcional: coentro, pimenta-de-cheiro, jerimum ou maxixe.`;
+
+            if (!timerInterval) {
+                definirTempoTimer(tempoMin * 60, true);
+            }
+        }
+
+        document.querySelectorAll('.calc-tipo-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.calc-tipo-btn').forEach(b => {
+                    b.classList.remove('border-g-terracotta', 'bg-g-terracottaLight');
+                    b.classList.add('border-g-outline', 'bg-g-surface');
+                });
+                btn.classList.remove('border-g-outline', 'bg-g-surface');
+                btn.classList.add('border-g-terracotta', 'bg-g-terracottaLight');
+                estadoCalc.tipo = btn.dataset.tipo;
+                atualizarCalculadora();
+            });
+        });
+
+        document.getElementById('input-remolho').addEventListener('change', (e) => {
+            estadoCalc.remolho = e.target.checked;
+            atualizarCalculadora();
+        });
+
+        // =========================================================
+        // 5B. BARRA MATERIAL 3 EXPRESSIVE INTERATIVA (RENDIMENTO)
+        // =========================================================
+        const m3Slider = document.getElementById('m3-rendimento-slider');
+        const m3TrackFill = document.getElementById('m3-track-fill');
+        const m3ThumbPill = document.getElementById('m3-thumb-pill');
+        const m3Badge = document.getElementById('m3-porcoes-badge');
+
+        function atualizarVisualM3Slider(porcoes, pctContinuo = null) {
+            const min = 2;
+            const max = 20;
+            const pct = pctContinuo !== null ? pctContinuo : ((porcoes - min) / (max - min)) * 100;
+            m3TrackFill.style.width = `${pct.toFixed(2)}%`;
+            m3ThumbPill.style.left = `${pct.toFixed(2)}%`;
+            m3Slider.setAttribute('aria-valuenow', porcoes);
+        }
+
+        function definirPorcoesPelaPosicao(clientX, continuo = false) {
+            const rect = m3Slider.getBoundingClientRect();
+            const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+            const novoValor = Math.round(2 + ratio * (20 - 2));
+            if (continuo) {
+                atualizarVisualM3Slider(novoValor, ratio * 100);
+            }
+            if (novoValor !== estadoCalc.porcoes) {
+                estadoCalc.porcoes = novoValor;
+                if (!continuo) atualizarVisualM3Slider(novoValor);
+                atualizarCalculadora();
+                m3Badge.style.transform = 'scale(1.06)';
+                setTimeout(() => {
+                    m3Badge.style.transform = 'scale(1)';
+                }, 140);
+            }
+        }
+
+        let arrastandoM3Slider = false;
+        m3Slider.addEventListener('pointerdown', (e) => {
+            e.stopPropagation();
+            arrastandoM3Slider = true;
+            m3Slider.classList.add('is-dragging');
+            m3Slider.setPointerCapture(e.pointerId);
+            definirPorcoesPelaPosicao(e.clientX, true);
+        });
+
+        m3Slider.addEventListener('pointermove', (e) => {
+            if (!arrastandoM3Slider) return;
+            definirPorcoesPelaPosicao(e.clientX, true);
+        });
+
+        function pararArrastoM3Slider() {
+            if (!arrastandoM3Slider) return;
+            arrastandoM3Slider = false;
+            m3Slider.classList.remove('is-dragging');
+            atualizarVisualM3Slider(estadoCalc.porcoes);
+        }
+
+        document.querySelectorAll('.porcao-preset-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const p = parseInt(btn.dataset.porcoes, 10);
+                if (!isNaN(p)) {
+                    estadoCalc.porcoes = p;
+                    atualizarVisualM3Slider(p);
+                    atualizarCalculadora();
+                }
+            });
+        });
+
+        m3Slider.addEventListener('pointerup', pararArrastoM3Slider);
+        m3Slider.addEventListener('pointercancel', pararArrastoM3Slider);
+
+        m3Slider.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === 'ArrowUp') {
+                e.preventDefault();
+                estadoCalc.porcoes = Math.min(20, estadoCalc.porcoes + 1);
+            } else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') {
+                e.preventDefault();
+                estadoCalc.porcoes = Math.max(2, estadoCalc.porcoes - 1);
+            } else {
+                return;
+            }
+            atualizarVisualM3Slider(estadoCalc.porcoes);
+            atualizarCalculadora();
+        });
+
+        atualizarVisualM3Slider(estadoCalc.porcoes);
+
+        function mostrarToast(mensagem) {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = 'bg-g-container border-2 border-g-outline text-g-text px-4 py-3 rounded-full shadow-xl text-xs sm:text-sm font-medium flex items-center gap-2.5 transition-all duration-300 translate-y-2 opacity-0 pointer-events-auto';
+            toast.innerHTML = `<span class="w-2 h-2 rounded-full bg-g-sage"></span><span>${mensagem}</span>`;
+            container.appendChild(toast);
+            requestAnimationFrame(() => toast.classList.remove('translate-y-2', 'opacity-0'));
+            setTimeout(() => {
+                toast.classList.add('translate-y-2', 'opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 3200);
+        }
+
+        document.getElementById('btn-copiar-lista').addEventListener('click', () => {
+            const texto = `Lista Feijão (${estadoCalc.tipo.toUpperCase()} - ${estadoCalc.porcoes} porções):\n` +
+                `• Feijão cru: ${document.getElementById('res-feijao').textContent}\n` +
+                `• Água: ${document.getElementById('res-agua').textContent}\n` +
+                `• Pressão: ${document.getElementById('res-tempo').textContent}\n` +
+                `• Temperos: ${document.getElementById('res-temperos').textContent}`;
+
+            const tempInput = document.createElement('textarea');
+            tempInput.value = texto;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            try {
+                document.execCommand('copy');
+                mostrarToast('Lista copiada para a área de transferência');
+            } catch (e) {
+                mostrarToast('Não foi possível copiar');
+            }
+            document.body.removeChild(tempInput);
+        });
+
+        // Timer
+        let segundosRestantes = 18 * 60;
+        let segundosIniciais = 18 * 60;
+        let timerInterval = null;
+        const inputTimerMinutos = document.getElementById('input-timer-minutos');
+
+        function formatarTempo(seg) {
+            const m = Math.floor(seg / 60).toString().padStart(2, '0');
+            const s = (seg % 60).toString().padStart(2, '0');
+            return `${m}:${s}`;
+        }
+
+        let ultimoTextoTimer = '';
+        function renderizarDisplayTimer(seg, animar = true) {
+            const displayEl = document.getElementById('timer-display');
+            if (!displayEl) return;
+            const texto = formatarTempo(Math.max(0, seg));
+
+            if (!displayEl.dataset.initialized) {
+                displayEl.dataset.initialized = '1';
+                displayEl.classList.add('timer-digits-wrap');
+                displayEl.innerHTML = [...texto].map((ch, idx) => {
+                    if (ch === ':') return '<span class="timer-colon">:</span>';
+                    return `<span class="timer-digit-slot" data-slot="${idx}"><span class="timer-digit-char">${ch}</span></span>`;
+                }).join('');
+                ultimoTextoTimer = texto;
+                return;
+            }
+
+            if (texto === ultimoTextoTimer) return;
+            const charsNovos = [...texto];
+            const charsAntigos = [...ultimoTextoTimer];
+
+            // Se mudou quantidade de dígitos (ex: >=100 min), reconstrói slots
+            if (charsNovos.length !== charsAntigos.length) {
+                displayEl.innerHTML = charsNovos.map((ch, idx) => {
+                    if (ch === ':') return '<span class="timer-colon">:</span>';
+                    return `<span class="timer-digit-slot" data-slot="${idx}"><span class="timer-digit-char">${ch}</span></span>`;
+                }).join('');
+                ultimoTextoTimer = texto;
+                return;
+            }
+
+            charsNovos.forEach((ch, idx) => {
+                if (ch === ':' || ch === charsAntigos[idx]) return;
+                const slot = displayEl.querySelector(`.timer-digit-slot[data-slot="${idx}"]`);
+                if (!slot) return;
+
+                const antigos = slot.querySelectorAll('.timer-digit-char');
+                if (!animar) {
+                    slot.innerHTML = `<span class="timer-digit-char">${ch}</span>`;
+                    return;
+                }
+
+                antigos.forEach(el => {
+                    el.classList.remove('timer-digit-enter');
+                    el.classList.add('timer-digit-exit');
+                    setTimeout(() => el.remove(), 390);
+                });
+
+                const novoEl = document.createElement('span');
+                novoEl.className = 'timer-digit-char timer-digit-enter';
+                novoEl.textContent = ch;
+                slot.appendChild(novoEl);
+            });
+
+            ultimoTextoTimer = texto;
+        }
+
+        function atualizarBarraTimer() {
+            const bar = document.getElementById('timer-progress-bar');
+            if (!bar) return;
+            const pct = segundosIniciais > 0 ? Math.max(0, Math.min(100, (segundosRestantes / segundosIniciais) * 100)) : 0;
+            bar.style.width = `${pct}%`;
+        }
+
+        function definirTempoTimer(novosSegundos, sincronizado = false) {
+            segundosRestantes = Math.max(60, novosSegundos);
+            segundosIniciais = segundosRestantes;
+            renderizarDisplayTimer(segundosRestantes, true);
+            atualizarBarraTimer();
+            if (inputTimerMinutos && document.activeElement !== inputTimerMinutos) {
+                inputTimerMinutos.value = Math.max(1, Math.round(segundosRestantes / 60));
+            }
+            document.getElementById('timer-subtext').textContent = sincronizado
+                ? 'Sincronizado com a calculadora'
+                : 'Tempo ajustado manualmente';
+        }
+
+        inputTimerMinutos.addEventListener('input', () => {
+            if (timerInterval) return;
+            const minutosDigitados = parseInt(inputTimerMinutos.value, 10);
+            if (!isNaN(minutosDigitados) && minutosDigitados >= 1) {
+                const clamped = Math.min(180, minutosDigitados);
+                segundosRestantes = clamped * 60;
+                segundosIniciais = segundosRestantes;
+                renderizarDisplayTimer(segundosRestantes, true);
+                document.getElementById('timer-subtext').textContent = 'Tempo digitado pelo teclado';
+            }
+        });
+
+        inputTimerMinutos.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                inputTimerMinutos.blur();
+                document.getElementById('btn-timer-start').click();
+            }
+        });
+
+        function tocarAlarmeSonoro() {
+            try {
+                if (typeof Tone !== 'undefined') {
+                    Tone.start();
+                    const synth = new Tone.Synth().toDestination();
+                    const now = Tone.now();
+                    synth.triggerAttackRelease('C5', '8n', now);
+                    synth.triggerAttackRelease('E5', '8n', now + 0.18);
+                    synth.triggerAttackRelease('G5', '4n', now + 0.36);
+                }
+            } catch (e) {}
+        }
+
+        const iconePlaySvg = '<svg class="w-4 h-4 shrink-0" fill="currentColor" viewBox="0 0 20 20"><path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z"/></svg>';
+        const iconePauseSvg = '<svg class="w-4 h-4 shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M5.5 3.5A1.5 1.5 0 017 5v10a1.5 1.5 0 01-3 0V5a1.5 1.5 0 011.5-1.5zm9 0A1.5 1.5 0 0116 5v10a1.5 1.5 0 01-3 0V5a1.5 1.5 0 011.5-1.5z" clip-rule="evenodd"/></svg>';
+
+        document.getElementById('btn-timer-start').addEventListener('click', () => {
+            const label = document.getElementById('btn-timer-label');
+            const iconBox = document.getElementById('btn-timer-icon');
+            const badge = document.getElementById('timer-status-badge');
+
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+                label.textContent = 'Retomar';
+                iconBox.innerHTML = iconePlaySvg;
+                badge.textContent = 'Pausado';
+                badge.className = 'px-3 py-1 rounded-full text-xs font-semibold bg-amber-400/15 border border-amber-400/30 text-amber-300';
+            } else {
+                if (typeof Tone !== 'undefined') Tone.start();
+                label.textContent = 'Pausar';
+                iconBox.innerHTML = iconePauseSvg;
+                badge.textContent = 'Em contagem';
+                badge.className = 'px-3 py-1 rounded-full text-xs font-semibold bg-g-sageLight border border-g-sage/30 text-g-sage';
+
+                timerInterval = setInterval(() => {
+                    segundosRestantes--;
+                    renderizarDisplayTimer(segundosRestantes, true);
+                    atualizarBarraTimer();
+
+                    if (segundosRestantes <= 0) {
+                        clearInterval(timerInterval);
+                        timerInterval = null;
+                        label.textContent = 'Iniciar';
+                        iconBox.innerHTML = iconePlaySvg;
+                        badge.textContent = 'Concluído';
+                        badge.className = 'px-3 py-1 rounded-full text-xs font-semibold bg-g-sage text-[#16191E]';
+                        tocarAlarmeSonoro();
+                        mostrarToast('Tempo concluído! Desligue o fogo e aguarde a pressão sair.');
+                    }
+                }, 1000);
+            }
+        });
+
+        document.getElementById('btn-timer-reset').addEventListener('click', () => {
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+            segundosRestantes = segundosIniciais;
+            renderizarDisplayTimer(segundosRestantes, true);
+            atualizarBarraTimer();
+            document.getElementById('btn-timer-label').textContent = 'Iniciar';
+            document.getElementById('btn-timer-icon').innerHTML = iconePlaySvg;
+            const badge = document.getElementById('timer-status-badge');
+            badge.textContent = 'Pronto';
+            badge.className = 'px-3 py-1 rounded-full text-xs font-semibold bg-g-container border border-g-outline text-g-subtext';
+        });
+
+        document.querySelectorAll('.timer-adjust-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                if (timerInterval) return;
+                definirTempoTimer(segundosRestantes + parseInt(btn.dataset.adjust, 10) * 60, false);
+            });
+        });
+
+        // =========================================================
+        // 6. RECEITAS INTERATIVAS (DARK & BORDAS GROSSAS)
+        // =========================================================
+        const receitasData = {
+            carioca: {
+                titulo: 'Feijão Carioca Cremoso do Dia a Dia',
+                tempo: '35 min',
+                rendimento: '6 porções',
+                dificuldade: 'Fácil',
+                ingredientes: [
+                    '500 g de feijão carioca demolhado por 8h e escorrido',
+                    '1,5 litro de água filtrada',
+                    '2 folhas de louro',
+                    '4 dentes de alho amassados',
+                    '1/2 cebola média bem picada',
+                    '2 colheres (sopa) de azeite ou óleo',
+                    '1 colher (chá) cheia de sal',
+                    'Cheiro-verde, coentro e pimenta-de-cheiro a gosto (ou cubos de jerimum/maxixe)'
+                ],
+                passos: [
+                    'Escorra a água do remolho e leve o feijão à panela de pressão com 1,5L de água limpa e o louro (se quiser jerimum ou maxixe no caldo, junte nos últimos minutos ou no refogado).',
+                    'Tampe, leve ao fogo alto até pegar pressão, reduza para fogo médio e cozinhe por 18 minutos.',
+                    'Desligue o fogo e aguarde a pressão sair naturalmente antes de abrir.',
+                    'Aqueça o azeite em uma frigideira, doure a cebola e acrescente o alho e a pimenta-de-cheiro até perfumar.',
+                    'Transfira o refogado para a panela, junte o sal e amasse 1 concha de grãos para engrossar o caldo.',
+                    'Ferva destampado por 5 minutos em fogo baixo e finalize com coentro ou cheiro-verde — se gostar, sirva com farinha d\'água.'
+                ]
+            },
+            tropeiro: {
+                titulo: 'Feijão Tropeiro Mineiro Tradicional',
+                tempo: '45 min',
+                rendimento: '6 porções',
+                dificuldade: 'Média',
+                ingredientes: [
+                    '500 g de feijão carioca ou corda cozido al dente (sem caldo)',
+                    '200 g de bacon em cubos',
+                    '200 g de linguiça calabresa fatiada',
+                    '4 ovos',
+                    '1 cebola grande picada e 4 dentes de alho amassados',
+                    '4 folhas de couve-manteiga fatiadas bem finas',
+                    '1 e 1/2 xícara de farinha de mandioca',
+                    'Sal, pimenta-do-reino e cheiro-verde a gosto'
+                ],
+                passos: [
+                    'Cozinhe o feijão por 12 minutos na pressão até ficar macio, mas firme. Escorra todo o caldo.',
+                    'Frite o bacon na própria gordura até dourar e adicione a calabresa.',
+                    'Afaste as carnes para o canto da panela, frite os ovos mexidos e misture.',
+                    'Refogue a cebola e o alho, junte a couve fatiada e mexa por apenas 1 minuto.',
+                    'Incorpore os grãos de feijão escorridos delicadamente.',
+                    'Desligue o fogo, adicione a farinha de mandioca aos poucos até ficar úmido e finalize com cheiro-verde.'
+                ]
+            },
+            feijoada: {
+                titulo: 'Feijão Preto Completo',
+                tempo: '1h 10 min',
+                rendimento: '8 porções',
+                dificuldade: 'Média',
+                ingredientes: [
+                    '500 g de feijão preto demolhado por 12 horas',
+                    '250 g de carne-seca dessalgada em cubos',
+                    '200 g de paio em rodelas',
+                    '150 g de bacon em cubos',
+                    '3 folhas de louro e 1 laranja inteira lavada',
+                    '1 cebola grande picada e 5 dentes de alho amassados',
+                    '1 colher (chá) de cominho e pimenta-do-reino'
+                ],
+                passos: [
+                    'Coloque o feijão preto escorrido, a carne-seca, o louro e a laranja inteira na panela de pressão com água até 3 dedos acima.',
+                    'Cozinhe por 25 minutos após pegar pressão. Deixe sair o vapor naturalmente e descarte a laranja.',
+                    'Frite o bacon e o paio até dourarem e escorra o excesso de gordura.',
+                    'Refogue cebola, alho e cominho na frigideira e transfira tudo para a panela do feijão.',
+                    'Amasse meia concha de grãos e deixe apurar em fogo baixo sem tampa por 15 minutos.'
+                ]
+            }
+        };
+
+        function renderizarReceita(chave) {
+            const rec = receitasData[chave];
+            const container = document.getElementById('receita-conteudo');
+
+            container.innerHTML = `
+                <div class="g-enter">
+                    <div class="flex flex-wrap items-center justify-between gap-4 pb-5 border-b-2 border-g-outline">
+                        <div>
+                            <h3 class="font-display text-xl sm:text-2xl font-bold text-g-text">${rec.titulo}</h3>
+                            <div class="flex flex-wrap gap-2.5 text-xs font-medium text-g-subtext mt-2">
+                                <span class="px-3 py-1 rounded-full bg-g-surface border border-g-outline">${rec.tempo}</span>
+                                <span class="px-3 py-1 rounded-full bg-g-surface border border-g-outline">${rec.rendimento}</span>
+                                <span class="px-3 py-1 rounded-full bg-g-surface border border-g-outline">Nível ${rec.dificuldade}</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid md:grid-cols-12 gap-6 pt-6">
+                        <div class="md:col-span-5 liquid-glass bg-g-surface/70 p-5 rounded-[20px] border-2 border-g-outline">
+                            <div class="flex items-center justify-between gap-2 mb-2">
+                                <h4 class="font-display font-bold text-sm uppercase tracking-wider text-g-subtext">Ingredientes</h4>
+                                <span id="receita-progresso" class="text-[11px] font-semibold text-g-terracotta">0/${rec.ingredientes.length}</span>
+                            </div>
+                            <div class="w-full h-1 rounded-full bg-g-container overflow-hidden mb-4">
+                                <div id="receita-progresso-bar" class="h-full bg-g-terracotta rounded-full transition-all duration-300" style="width: 0%"></div>
+                            </div>
+                            <ul class="space-y-3">
+                                ${rec.ingredientes.map((ing) => `
+                                    <li>
+                                        <label class="g-press flex items-start gap-3 cursor-pointer group">
+                                            <input type="checkbox" class="mt-0.5 w-4 h-4 rounded border-2 border-g-outline bg-g-card accent-g-terracotta">
+                                            <span class="text-sm text-g-text group-has-[:checked]:line-through group-has-[:checked]:text-g-subtext transition">${ing}</span>
+                                        </label>
+                                    </li>
+                                `).join('')}
+                            </ul>
+                        </div>
+
+                        <div class="md:col-span-7 space-y-3">
+                            <h4 class="font-display font-bold text-sm uppercase tracking-wider text-g-subtext mb-1">Modo de Preparo</h4>
+                            ${rec.passos.map((passo, idx) => `
+                                <div class="receita-passo-card g-press liquid-glass bg-g-surface/70 p-4 rounded-[20px] border-2 border-g-outline flex gap-3.5 items-start transition-opacity duration-300" data-step="${idx + 1}">
+                                    <span class="passo-badge w-7 h-7 rounded-full bg-g-terracotta text-[#16191E] text-xs font-bold flex items-center justify-center shrink-0 aspect-square mt-0.5 transition-colors">${idx + 1}</span>
+                                    <p class="passo-texto text-sm text-g-text leading-relaxed transition-colors">${passo}</p>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            const checkboxes = container.querySelectorAll('input[type="checkbox"]');
+            const progLabel = document.getElementById('receita-progresso');
+            const progBar = document.getElementById('receita-progresso-bar');
+            checkboxes.forEach(cb => {
+                cb.addEventListener('change', () => {
+                    const marcados = container.querySelectorAll('input[type="checkbox"]:checked').length;
+                    const total = checkboxes.length;
+                    if (progLabel) progLabel.textContent = `${marcados}/${total}`;
+                    if (progBar) progBar.style.width = `${total > 0 ? Math.round((marcados / total) * 100) : 0}%`;
+                });
+            });
+
+            container.querySelectorAll('.receita-passo-card').forEach(card => {
+                card.addEventListener('click', () => {
+                    const concluido = card.classList.toggle('passo-concluido');
+                    const badge = card.querySelector('.passo-badge');
+                    const texto = card.querySelector('.passo-texto');
+                    card.style.opacity = concluido ? '0.55' : '1';
+                    if (badge) {
+                        badge.classList.toggle('bg-g-terracotta', !concluido);
+                        badge.classList.toggle('bg-g-sage', concluido);
+                        badge.textContent = concluido ? '✓' : card.dataset.step;
+                    }
+                    if (texto) {
+                        texto.classList.toggle('line-through', concluido);
+                    }
+                });
+            });
+        }
+
+        document.querySelectorAll('.receita-tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.receita-tab-btn').forEach(b => {
+                    b.classList.remove('bg-g-terracotta', 'text-[#16191E]', 'border-g-terracotta', 'font-semibold');
+                    b.classList.add('bg-g-card', 'border-g-outline', 'text-g-text', 'font-medium');
+                });
+                btn.classList.remove('bg-g-card', 'border-g-outline', 'text-g-text', 'font-medium');
+                btn.classList.add('bg-g-terracotta', 'text-[#16191E]', 'border-g-terracotta', 'font-semibold');
+                renderizarReceita(btn.dataset.receita);
+            });
+        });
+
+        // Inicialização
+        renderizarVariedades();
+        atualizarCalculadora();
+        renderizarReceita('carioca');
+
+        // Título Feijão.br: leve explosãozinha com boing apenas no título na inicialização
+        const brandPill = document.getElementById('brand-pill');
+        const brandPillTitle = document.getElementById('brand-pill-title');
+        const headerNavGroup = document.getElementById('header-nav-group');
+
+        if (brandPill && headerNavGroup) {
+            const pillsTopo = [...headerNavGroup.querySelectorAll('.nav-pill')];
+            const ordemGuiaParaVariedades = [...pillsTopo]
+                .filter(pill => parseInt(pill.dataset.slide, 10) !== 0)
+                .sort((a, b) => parseInt(b.dataset.slide, 10) - parseInt(a.dataset.slide, 10));
+
+            // Mantém todos os botões visíveis o tempo todo, sem esconder o grupo nem cada item
+            headerNavGroup.classList.remove('nav-group-hidden');
+            pillsTopo.forEach(pill => {
+                pill.style.opacity = '1';
+                pill.style.pointerEvents = 'auto';
+            });
+
+            if (brandPillTitle) {
+                brandPillTitle.classList.remove('brand-title-pop');
+                void brandPillTitle.offsetWidth;
+                brandPillTitle.classList.add('brand-title-pop');
+                setTimeout(() => {
+                    brandPillTitle.classList.remove('brand-title-pop');
+                }, 650);
+            }
+
+            setTimeout(() => {
+                const passoExpansaoMs = 150;
+                const pausaAbertaMs = 460;
+                const passoRecolhimentoMs = 100;
+
+                const pillAtivo = pillsTopo.find(p => parseInt(p.dataset.slide, 10) === slideAtual);
+                if (pillAtivo) {
+                    pillAtivo.classList.add('nav-expanded');
+                }
+
+                ordemGuiaParaVariedades.forEach((pill, idx) => {
+                    setTimeout(() => {
+                        pill.classList.add('nav-expanded');
+                    }, idx * passoExpansaoMs);
+                });
+
+                const inicioRecolhimentoMs = (ordemGuiaParaVariedades.length - 1) * passoExpansaoMs + pausaAbertaMs;
+
+                ordemGuiaParaVariedades.forEach((pill, idx) => {
+                    setTimeout(() => {
+                        if (parseInt(pill.dataset.slide, 10) !== slideAtual) {
+                            pill.classList.remove('nav-expanded');
+                        }
+                    }, inicioRecolhimentoMs + idx * passoRecolhimentoMs);
+                });
+            }, 520);
+        }
+    </script>
+</body>
+</html>
