@@ -1,7 +1,7 @@
 # 🫘 Feijão.br — Guia Culinário & Calculadora Interativa
 
-Aplicação web *single-file* em HTML, CSS e JavaScript voltada para a culinária brasileira, reunindo consulta de variedades de feijão, calculadora de medidas e tempo de cozimento na pressão, cronômetro integrado com alarme sonoro, receitas interativas e dicas práticas de bancada.
-
+Aplicação web voltada para a culinária brasileira, reunindo consulta de variedades de feijão, calculadora de medidas e tempo de cozimento na pressão, cronômetro integrado com alarme sonoro, receitas interativas e dicas práticas de bancada.
+https://marlonyyy.github.io/Feijao.br/
 ## ✨ Funcionalidades
 
 * **Navegação horizontal em 5 telas (*slides*)**: transições laterais suaves com barra superior em pílulas expansíveis, setas laterais, indicadores inferiores e suporte a setas do teclado (`←` / `→`).
