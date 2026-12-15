@@ -1,4 +1,4 @@
-# 🫘 Feijão.br — Guia Culinário & Calculadora Interativa
+# 🫘 Feijão.Br — Guia Culinário & Calculadora Interativa
 
 Aplicação web voltada para a culinária brasileira, reunindo consulta de variedades de feijão, calculadora de medidas e tempo de cozimento na pressão, cronômetro integrado com alarme sonoro, receitas interativas e dicas práticas de bancada.
 https://marlonyyy.github.io/Feijao.br/
